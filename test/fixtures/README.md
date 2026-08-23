@@ -8,3 +8,7 @@ Planned contents (land with their waves):
 - `lexicons/` — small TSV lexicons (W4, finder unit tests)
 
 Do NOT add network-dependent fixtures; record and replay only.
+- `lexicons/genes.tsv` — small local gene lexicon (W5): 3 rows, `%%` extra-field
+  header lines, used by the finder+rnorm integration test (offline).
+- `brat/sample.ann` — W4: trimmed upstream inline .ann (24 -> 22 entities,
+  T10/T21 dropped; dangling R2 deliberate). See test_brat.rb header.

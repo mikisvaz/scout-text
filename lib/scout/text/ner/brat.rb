@@ -5,6 +5,8 @@
 # requires the brat server); the parser is pure Ruby over .ann text. The parser
 # itself is a verbatim port.
 # Swaps: requires -> scout; modules nested under Scout::Text.
+require 'scout/text/segment/named_entity'
+require 'scout/text/relationship'
 module Scout
   module Text
     module Brat

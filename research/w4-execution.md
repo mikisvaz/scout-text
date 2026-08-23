@@ -37,13 +37,13 @@ untouched — `git -C ~/git/rbbt-text status --porcelain` stays ` M lib/rbbt/doc
 | `test/unit/scout/text/ner/test_token_trieNER.rb` | 9 / 26 | seed 26a preserved; trie persist round-trip through TmpFile |
 | `test/unit/scout/text/ner/test_ngram_prefix_dictionary.rb` | 4 / 32 | 3 upstream + `test_plain_ruby_helpers` (is_stop_letter / fast_start_with) |
 | `test/unit/scout/text/ner/test_brat.rb` | 2 / 17 | ≥4 real assertions required — 17 delivered |
-| `test/unit/scout/text/ner/test_finder.rb` | 3 / 5 | unit variant on local fixture lexicons (`test/fixtures/finder/*.tsv`) |
+| `test/unit/scout/text/ner/test_finder.rb` | 3 / 5 | unit variant on local fixture lexicons (`inline Hashes in the test (no fixture files); the TSV-lexicon fixture `test/fixtures/lexicons/genes.tsv` arrives in W5`) |
 | `test/unit/scout/text/test_relationship.rb` | 3 / 7 | NEW (upstream has no relationship test at all); html quirk pinned |
 | `test/integration/scout/text/ner/test_finder.rb` | 1 / 0 | ensembl variant, `:network`-tagged, omits cleanly |
 
 Fixture: `test/fixtures/brat/sample.ann` — trimmed from the upstream inline .ann text
 (entire document kept: 22 entities, 3 relationships). Note: `R2 ACTIVATION Arg1:T10 Arg2:T12`
-dangles (T10 absent upstream too) — pinned as-is, 9 Nrl not 10.
+dangles (T10/T21 are absent only in OUR trim (upstream has both); the dangling R2 (Arg1:T10) is deliberately created by that trim to lock parser tolerance for dangling references) — pinned as-is, 9 Nrl not 10.
 
 ## 4. Deviations from plan
 
@@ -71,6 +71,13 @@ dangles (T10 absent upstream too) — pinned as-is, 9 Nrl not 10.
 - **d6 (relationship html):** upstream heredoc emits `<span class='Relationship'\<LF>>` —
   the backslash-newline lands in the tag. Kept verbatim (plan B-list: "brat relationship
   string encoding" is a deliberate quirk) and pinned with `EXPECTED_HTML_PREFIX`.
+
+### Additional swaps recorded post-hoc (Critic D4)
+- trieNER (row 34): `Misc.add_defaults` / `Misc.pull_keys` -> `IndiferentHash.add_defaults` /
+  plain `keys` handling; `with_monitor` wrapper dropped (scout `Persist` has no monitor helper;
+  upstream used it only for progress logging).
+- finder (row 21): upstream's `if defined? Entity` guard removed — scout-gear Entity is always
+  loaded in the chain, so `Finder::Match` is defined unconditionally.
 
 ## 5. W3 Critic repairs folded into W4
 

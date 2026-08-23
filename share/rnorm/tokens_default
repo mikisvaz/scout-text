@@ -8,11 +8,11 @@ tokens do
   activator      /^(?:activator|p)s?$/i 
   protein      /^(?:protein|p)s?$/i 
   roman        /^[IV]+$/ 
-  greek_letter do |w| $inverse_greek[w.downcase] != nil end
+  greek_letter do |w| Scout::Text::Greek.inverse_greek[w.downcase] != nil end
   
 
   # Some words for removal 
-  stopword     do |w|  $stopwords.include?( w.downcase_first)  end
+  stopword     do |w|  Scout::Text.stopwords.include?( w.downcase_first)  end
   gene         /genes?/i
   dna
   cdna
@@ -29,7 +29,7 @@ tokens do
 
   # Important words
   number       /^(?:\d+[.,]?\d+|\d)$/ 
-  greek        do |w| $greek[w.downcase] != nil end
+  greek        do |w| Scout::Text::Greek.greek[w.downcase] != nil end
   special      do |w| w.is_special? end 
   promoter
   similar      /^(homolog.*|like|related|associated)$/ 
@@ -79,7 +79,7 @@ comparisons do
   transform.protein plural
 
   transform.roman do |t| [t.arabic, :number] end
-  transform.greek_letter do |t| [$inverse_greek[t.downcase], :greek] end
+  transform.greek_letter do |t| [Scout::Text::Greek.inverse_greek[t.downcase], :greek] end
   transform.ase do |t| [t, :special] end
   transform.in_end do |t| [t, :special] end
   transform.unknown do |t| [t, (t.length < 4 ? :special : :unknown)] end

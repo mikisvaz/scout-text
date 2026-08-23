@@ -41,7 +41,7 @@ require 'scout/text/bow/dictionary'
 require 'scout/text/text/misc'
 # W3: require 'scout/text/document'
 # W4 delivered (ner/NER, token_trieNER, ngram_prefix_dictionary, finder, brat, relationship live above).
-# W5: require 'scout/text/ner/rnorm'
+require 'scout/text/ner/rnorm'
 # W6: require 'scout/text/nlp/nlp'
 #     require 'scout/text/nlp/genia/sentence_splitter'
 #     require 'scout/text/nlp/spacy'
@@ -50,3 +50,7 @@ require 'scout/text/text/misc'
 # W8: require 'scout/text/ner/g_norm_plus'
 #     require 'scout/text/ner/pubtator'
 #     require 'scout/text/document/corpus/pubmed'   # optional adapter (D4)
+# OPT-IN entrez adapter (plan D4 / adopted U2). NOT loaded by the main chain:
+# users `require 'scout/text/ner/rnorm/entrez'` explicitly to register an
+# entrez resolver backed by rbbt-sources. Core stays rbbt-free either way.
+#   require 'scout/text/ner/rnorm/entrez'
