@@ -18,7 +18,15 @@ require 'scout/text/support/simple_dsl'   # Scout::Text::SimpleDSL  (plan D3)
 require 'scout/text/support/paths'        # Scout::Text::Paths      (plan D3b)
 
 # --- Subsystems (waves W1-W8; requires land with each wave, plan D1/D8) -----
-# W1: require 'scout/text/segment'
+# W1 (landed): segment core. `scout/text/segment` pulls in document (DocID/Document,
+# needed by SegID#docid) and the segment/* helpers via its own tail requires.
+require 'scout/text/document'
+require 'scout/text/document/corpus'
+require 'scout/text/document/annotation'
+require 'scout/text/segment'
+require 'scout/text/segment/annotation'
+require 'scout/text/segment/named_entity'
+require 'scout/text/segment/token'
 # W2: require 'scout/text/bow/misc'
 #     require 'scout/text/bow/bow'
 #     require 'scout/text/bow/dictionary'

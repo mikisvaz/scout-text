@@ -55,7 +55,7 @@ test/unit/test_helper.rb
 test/integration/test_helper.rb        # TAGS default 'all'
 test/system/test_helper.rb
 test/fixtures/README.md
-test/unit/scout/text/support/test_simple_dsl_smoke.rb   # 2 tests
+test/unit/scout/text/support/test_simple_dsl_smoke.rb   # 3 tests
 test/unit/scout/text/support/test_paths_smoke.rb        # 4 tests
 .gitignore                             # + tmp/ (test persistence)
 ```
