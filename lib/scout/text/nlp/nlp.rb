@@ -4,8 +4,9 @@
 # - DELETED `extend LocalPersist` + `self.local_persist_dir = '/tmp/crap'`: scout-essentials
 #   has no LocalPersist, so upstream `require 'rbbt/nlp/nlp'` raised NameError at load time.
 #   Locking test: unit/scout/text/nlp/test_load.rb (bare require raises nothing).
-# - The `local_persist(...)` call (upstream :103) is replaced with
-#   `Persist.persist(name, :string, :prefix => 'nlp', :dir => <Scout::Text tmp>)`.
+# - The `local_persist(:Chunks, ...) call (upstream :103) is replaced with
+#   `Persist.persist(Digest::MD5.hexdigest(input), :string, :prefix => 'nlp', :dir => Scout::Text.tmp.nlp.find)`.
+#   NOTE the upstream cache-name `:Chunks` is dropped (content-addressed instead);
 #   ScoutCoder: scout `Persist.persist(name, type, options, &block)` (no LocalPersist);
 #   memory mode is the default when no :path/:file/:dir is given, so gdep parses of the
 #   same input within a process stay cached (in-process) exactly like the old LocalPersist.

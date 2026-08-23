@@ -11,6 +11,8 @@ class TestNLPIntegration < Test::Unit::TestCase
   # Upstream seed: text = "This is a \nsentence. This is\nanother sentence. "
   def test_gdep_parse_sentences
     requires :gdep
+    # Availability probe (produce-free): omit unless Gdep software is installed.
+    omit "Gdep not installed" unless Dir.exist?(File.join(ENV['HOME'], '.scout-text', 'software', 'opt', 'Gdep'))
     text = "This is a \nsentence. This is\nanother sentence. \n"
     res = Scout::Text::NLP.gdep_parse_sentences([text, text])
     res.zip([text, text]).each do |segment_list, sentence|
@@ -22,6 +24,8 @@ class TestNLPIntegration < Test::Unit::TestCase
 
   def test_gdep_parse_sentences_extension
     requires :gdep
+    # Availability probe (produce-free): omit unless Gdep software is installed.
+    omit "Gdep not installed" unless Dir.exist?(File.join(ENV['HOME'], '.scout-text', 'software', 'opt', 'Gdep'))
     text = "Atypical teratoid/rhabdoid tumors (AT/RTs)\nare highly aggressive brain\ntumors of early childhood poorly \nresponding to therapy.\n"
     res = Scout::Text::NLP.gdep_parse_sentences_extension([text, text])
     res.zip([text, text]).each do |segment_list, sentence|
@@ -33,6 +37,8 @@ class TestNLPIntegration < Test::Unit::TestCase
 
   def test_gdep_chunks
     requires :gdep
+    # Availability probe (produce-free): omit unless Gdep software is installed.
+    omit "Gdep not installed" unless Dir.exist?(File.join(ENV['HOME'], '.scout-text', 'software', 'opt', 'Gdep'))
     sentences = ["This is a sentence.", "This is another one."]
     res = Scout::Text::NLP.gdep_parse_sentences(sentences)
     chunks = Scout::Text::NLP.gdep_chunks(sentences.first, res.first)

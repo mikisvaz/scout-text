@@ -15,6 +15,8 @@ class TestGeniaIntegration < Test::Unit::TestCase
 
   def test_process_labels
     requires :geniass
+    # Availability probe (produce-free): omit unless Geniass software is installed.
+    omit "Geniass not installed" unless Dir.exist?(File.join(ENV['HOME'], '.scout-text', 'software', 'opt', 'Geniass'))
     text = "this is a sentence__0____ and this is another__1____ "
     labels = ["1\n", "0\n"]
     res = Scout::Text::NLP.process_labels(text, labels)
@@ -23,6 +25,8 @@ class TestGeniaIntegration < Test::Unit::TestCase
 
   def test_geniass_sentence_splitter
     requires :geniass
+    # Availability probe (produce-free): omit unless Geniass software is installed.
+    omit "Geniass not installed" unless Dir.exist?(File.join(ENV['HOME'], '.scout-text', 'software', 'opt', 'Geniass'))
     text = "This is a sentence. This is another one. This is a third one, and it is here."
     res = Scout::Text::NLP.geniass_sentence_splitter(text)
     assert res.length > 1

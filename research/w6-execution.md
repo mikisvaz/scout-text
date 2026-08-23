@@ -18,11 +18,12 @@ nlp/spacy. Full-chain probe: `Scout::Text::NLP`, `Scout::Text::SpaCy`,
 
 ## 2. Fixes applied (plan §6)
 
-- **B1** — `extend LocalPersist` + `local_persist_dir` lines DELETED; the
-  `local_persist(Digest::MD5.hexdigest(text), :marshal)` call at upstream :103 became
-  `Persist.persist(Digest::MD5.hexdigest(text), :marshal, :memory)` (upstream semantics
-  preserved: in-memory marshal cache keyed by md5 of the sentence text — no disk IO at
-  load, no LocalPersist dependency).
+- **B1** — `extend LocalPersist` + `local_persist_dir` lines DELETED; the upstream
+  `local_persist(:Chunks, ...)` call at :103 became
+  `Persist.persist(Digest::MD5.hexdigest(input), :string, :prefix => 'nlp', :dir => Scout::Text.tmp.nlp.find)`
+  — the upstream cache-name `:Chunks` is dropped in favour of content addressing
+  (disk-backed `:string` cache under Scout::Text tmp; no LocalPersist dependency).
+  Corrected per W6 Critic D1 (the earlier log text wrongly said `:marshal, :memory`).
 - **B8** — first `event_extraction` def deleted; the surviving def is the one that
   actually marks the sentence (`"sentence.__0____ "` style). Lock-in:
   `test/unit/scout/text/nlp/genia/test_sentence_splitter.rb#test_single_event_extraction_def`
@@ -40,7 +41,7 @@ nlp/spacy. Full-chain probe: `Scout::Text::NLP`, `Scout::Text::SpaCy`,
 New unit files:
 - `test/unit/scout/text/nlp/test_load.rb` — 2 tests: bare require raises nothing (B1
   lock-in; upstream `require 'rbbt/nlp/nlp'` died with NameError on LocalPersist), and the
-  Persist.persist swap signature (`Persist.method(:persist).parameters` includes `:name`).
+  Persist.persist swap (see the exact call in §4/d1 above).
 - `test/unit/scout/text/nlp/genia/test_sentence_splitter.rb` — 2 tests / 3a: single-def
   source check + live-def behavior.
 - `test/unit/scout/text/nlp/test_spacy.rb` — 4 tests / 9a: guard test (PY_BRIDGE_MISSING

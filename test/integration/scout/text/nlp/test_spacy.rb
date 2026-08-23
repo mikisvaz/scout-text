@@ -10,12 +10,28 @@ class TestSpaCyIntegration < Test::Unit::TestCase
 
   def test_tokens
     requires :python
+    # Availability probe: omit unless the spacy python module is importable.
+    begin
+      require 'scout/text/nlp/spacy'
+      Scout::Text::SpaCy.require_python!
+      PyCall.import_module('spacy')
+    rescue StandardError, PyCall::Error => e
+      omit "spacy python module not available (#{ e.class })"
+    end
     tokens = Scout::Text::SpaCy.tokens("This is a sentence.")
     assert_equal 6, tokens.length
   end
 
   def test_segments_and_dep_graph
     requires :python
+    # Availability probe: omit unless the spacy python module is importable.
+    begin
+      require 'scout/text/nlp/spacy'
+      Scout::Text::SpaCy.require_python!
+      PyCall.import_module('spacy')
+    rescue StandardError, PyCall::Error => e
+      omit "spacy python module not available (#{ e.class })"
+    end
     text = "The fox sees the brown hen."
     tokens = Scout::Text::SpaCy.segments(text)
     assert tokens.length > 3
@@ -25,6 +41,14 @@ class TestSpaCyIntegration < Test::Unit::TestCase
 
   def test_paths
     requires :python
+    # Availability probe: omit unless the spacy python module is importable.
+    begin
+      require 'scout/text/nlp/spacy'
+      Scout::Text::SpaCy.require_python!
+      PyCall.import_module('spacy')
+    rescue StandardError, PyCall::Error => e
+      omit "spacy python module not available (#{ e.class })"
+    end
     text = "The fox sees the brown hen."
     tokens = Scout::Text::SpaCy.chunk_segments(text)
     path = Scout::Text::SpaCy.paths(text, tokens.first, tokens.last)

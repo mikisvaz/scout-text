@@ -47,8 +47,10 @@ require 'scout/text/ner/rnorm'
 require 'scout/text/nlp/nlp'
 require 'scout/text/nlp/genia/sentence_splitter'
 require 'scout/text/nlp/spacy'
-# W7: require 'scout/text/ner/rner'
-#     require 'scout/text/ner/patterns'
+# W7 (rows 27, 30): rner (CRFPP stays lazy inside NER#initialize) + patterns
+# (stemmer optional; uses the live relationship + the fixed nlp).
+require 'scout/text/ner/rner'
+require 'scout/text/ner/patterns'
 # W8: require 'scout/text/ner/g_norm_plus'
 #     require 'scout/text/ner/pubtator'
 #     require 'scout/text/document/corpus/pubmed'   # optional adapter (D4)

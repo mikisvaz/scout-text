@@ -214,7 +214,12 @@ module Scout
         path.reverse
       end
 
+      # D5 (W7 Critic): config shells out to the `spacy` binary only; it does not
+      # need the python bridge, but funnel it through require_python! anyway so a
+      # missing spacy install surfaces the same informative error everywhere
+      # (paths is exercised in unit tests via the vendored dijkstra directly).
       def self.config(base, target = nil)
+        require_python!
         TmpFile.with_file(base) do |baseconfig|
           if target
             CMD.cmd(:spacy, "init fill-config #{baseconfig} #{target}")

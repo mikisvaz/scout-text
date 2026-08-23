@@ -48,6 +48,18 @@ class TestSpaCyUnit < Test::Unit::TestCase
 
   # The graph helpers call SpaCy.segments/chunk_segments, which hit python; for unit
   # tests we stub those two producers with hand-built token arrays (offline lock-in).
+  # W6 Critic D2 hygiene: alias-save both singleton methods and restore them in
+  # ensure/teardown so stubs never leak between tests.
+  def setup
+    @segments_alias      = Scout::Text::SpaCy.method(:segments)
+    @chunk_segments_alias = Scout::Text::SpaCy.method(:chunk_segments) rescue nil
+  end
+
+  def teardown
+    Scout::Text::SpaCy.singleton_class.send(:define_method, :segments, @segments_alias.to_proc) if @segments_alias
+    Scout::Text::SpaCy.singleton_class.send(:define_method, :chunk_segments, @chunk_segments_alias.to_proc) if @chunk_segments_alias
+  end
+
   def test_dep_graph_over_token_array
     text, tokens = build_tokens
     Scout::Text::SpaCy.singleton_class.send(:define_method, :segments) { |t,l=nil| tokens }
@@ -104,13 +116,16 @@ class TestSpaCyUnit < Test::Unit::TestCase
     Object.const_set(:CMD, cmd_class)
 
     result = Scout::Text::SpaCy.config(base)
+    result_path = Scout::Text::SpaCy.tmp['spacy'] rescue nil
 
     # B4 lock-in: upstream raised NameError here (undefined local targetconfig).
     assert_equal filled, result
     assert_equal 1, cmd_class.calls.length
     assert_match(/init fill-config/, cmd_class.calls.first[1])
   ensure
-    # Restore the real scout CMD (Object::CMD was the real one before stubbing).
-    Scout.send(:remove_const, :CMD) if Scout.const_defined?(:CMD, false)
+    # W6 Critic D2 hygiene: the stub was installed as Object::CMD, so Object::CMD
+    # is what gets restored (the previous `Scout.send(:remove_const, :CMD)` targeted
+    # the wrong constant and would delete the REAL scout CMD module).
+    Object.send(:remove_const, :CMD) if Object.const_defined?(:CMD, false)
   end
 end

@@ -12,7 +12,11 @@ class TestNER < Test::Unit::TestCase
   # NEW (plan §D8 W4): NER#entities dispatch — the Array and Segmented branches
   # live in the base class, so a minimal subclass must inherit them.
   def test_entities_dispatch
+    # W7: rner.rb reopens Scout::Text::NER (upstream: both files define top-level
+    # NER), so subclasses inherit its CRFPP-requiring initialize. The stub gives
+    # itself a plain initializer to test the entities dispatch in isolation.
     stub = Class.new(NER) do
+      def initialize; end
       def match(text, *args)
         [Scout::Text::NamedEntity.setup(text.dup, :entity_type => 'test')]
       end

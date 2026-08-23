@@ -116,7 +116,7 @@ module Scout
 
         eventCount = 0
 
-        pat = / ([^ ]+)([.!?\)\]\"])( +)([^ ]+) /
+        pat = / ([^ ]+)([.!\?\)\]\"])( +)([^ ]+) /
         for line in text.split(/\n/) do
           while line.match(pat) do
             a, b, d, c = $1, $2, $3, $4
