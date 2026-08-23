@@ -3,62 +3,84 @@
 require 'rubygems'
 require 'rake'
 require 'juwelier'
-Juwelier::Tasks.new do |gem|
-  # gem is a Gem::Specification... see http://guides.rubygems.org/specification-reference/ for more options
-  gem.name = "scout-text"
-  gem.homepage = "http://github.com/mikisvaz/scout-text"
-  gem.license = "MIT"
-  gem.summary = %Q{Scout working on text}
-  gem.description = %Q{TODO: longer description of your gem}
-  gem.email = "mikisvaz@gmail.com"
-  gem.authors = ["Miguel Vazquez"]
 
-  # Include your dependencies below. Runtime dependencies are required when using your gem,
-  # and development dependencies are only needed for development (ie running rake tasks, tests, etc)
-  #  gem.add_runtime_dependency 'jabber4r', '> 0.1'
-  #  gem.add_development_dependency 'rspec', '> 1.2.3'
-  gem.add_development_dependency "shoulda", ">= 0"
-  # Include your dependencies below. Runtime dependencies are required when using your gem,
-  # and development dependencies are only needed for development (ie running rake tasks, tests, etc)
-  #  gem.add_runtime_dependency 'jabber4r', '> 0.1'
-  #  gem.add_development_dependency 'rspec', '> 1.2.3'
-  gem.add_development_dependency "rdoc", "~> 3.12"
-  # Include your dependencies below. Runtime dependencies are required when using your gem,
-  # and development dependencies are only needed for development (ie running rake tasks, tests, etc)
-  #  gem.add_runtime_dependency 'jabber4r', '> 0.1'
-  #  gem.add_development_dependency 'rspec', '> 1.2.3'
-  gem.add_development_dependency "bundler", "~> 1.0"
-  # Include your dependencies below. Runtime dependencies are required when using your gem,
-  # and development dependencies are only needed for development (ie running rake tasks, tests, etc)
-  #  gem.add_runtime_dependency 'jabber4r', '> 0.1'
-  #  gem.add_development_dependency 'rspec', '> 1.2.3'
-  gem.add_development_dependency "juwelier", "~> 2.1.0"
-  # Include your dependencies below. Runtime dependencies are required when using your gem,
-  # and development dependencies are only needed for development (ie running rake tasks, tests, etc)
-  #  gem.add_runtime_dependency 'jabber4r', '> 0.1'
-  #  gem.add_development_dependency 'rspec', '> 1.2.3'
-  gem.add_development_dependency "simplecov", ">= 0"
+Juwelier::Tasks.new do |gem|
+  # gem is a Gem::Specification... see http://guides.rubygems.org/specification-reference/ for additional settings
+  gem.name = 'scout-text'
+  gem.homepage = 'http://github.com/mvazque2/scout-text'
+  gem.license = 'MIT'
+  gem.summary = %q{Text mining functionality for the Scout ecosystem (port of rbbt-text)}
+  gem.description = %q{Segmentation, documents, corpora, named entity recognition, NLP and bag-of-words utilities ported from rbbt-text onto scout-essentials/scout-gear. Legacy Java-bridge tools are quarantined, not shipped.}
+  gem.email = 'miguel.vazquez@ddm-bold.com'
+
+  # Files: shipped lib code + share data assets ONLY.
+  # quarantine/ and research/ are excluded by construction (whitelist).
+  # lib/scout-text.rb is matched by Dir['lib/**/*.rb'].
+  gem.files = Dir['lib/**/*.rb'] + Dir['share/**/*'] +
+              ['VERSION', 'README.markdown', 'LICENSE']
+
+  # Runtime foundation: scout-essentials + scout-gear (NEVER rbbt-util).
+  # Optional at runtime (rescue LoadError), NOT listed: scout-rig (python
+  # bridge for spacy), rbbt-sources (entrez/pubmed adapters) — plan D3c/D4.
+  gem.add_runtime_dependency 'scout-essentials'
+  gem.add_runtime_dependency 'scout-gear'
+  gem.add_runtime_dependency 'tokyocabinet'
+  gem.add_runtime_dependency 'stemmer'
+  gem.add_runtime_dependency 'rest-client'
+
+  gem.add_development_dependency 'shoulda', '>= 0'
+  gem.add_development_dependency 'rdoc'
+  gem.add_development_dependency 'bundler'
+  gem.add_development_dependency 'juwelier'
+  gem.add_development_dependency 'simplecov'
 end
 Juwelier::RubygemsDotOrgTasks.new
-require 'rake/testtask'
-Rake::TestTask.new(:test) do |test|
-  test.libs << 'lib' << 'test'
-  test.pattern = 'test/**/test_*.rb'
-  test.verbose = true
+
+# --- Layered test tasks (research/porting-plan.md D7) -------------------------
+# test             -> unit layer only, TAGS empty (tagged tests auto-omit)
+# test:integration -> integration layer, ENV['TAGS'] defaults to 'all'
+# test:system      -> system layer
+# test:all         -> chains the three layers
+# default          -> test
+
+def run_test_layer(dir)
+  files = Dir["test/#{dir}/**/test_*.rb"].reject { |f| File.basename(f) == 'test_helper.rb' }
+  if files.empty?
+    puts "no test files under test/#{dir} (skipping layer)"
+    return
+  end
+  sh "ruby -Ilib -Itest #{files.join(' ')}"
 end
 
-desc "Code coverage detail"
-task :simplecov do
-  ENV['COVERAGE'] = "true"
-  Rake::Task['test'].execute
+namespace :test do
+  desc 'Run unit layer tests (TAGS empty -> tagged tests omit)'
+  task :unit do
+    run_test_layer('unit')
+  end
+
+  desc 'Run integration layer tests (ENV TAGS defaults to all)'
+  task :integration do
+    ENV['TAGS'] = 'all' if ENV['TAGS'].nil? || ENV['TAGS'].strip.empty?
+    run_test_layer('integration')
+  end
+
+  desc 'Run system layer tests'
+  task :system do
+    run_test_layer('system')
+  end
+
+  desc 'Chain unit + integration + system layers'
+  task :all => [:unit, :integration, :system]
 end
+
+desc 'Run unit tests (shorthand for test:unit)'
+task :test => :'test:unit'
 
 task :default => :test
 
 require 'rdoc/task'
 Rake::RDocTask.new do |rdoc|
-  version = File.exist?('VERSION') ? File.read('VERSION') : ""
-
+  version = File.exist?('VERSION') ? File.read('VERSION').strip : ''
   rdoc.rdoc_dir = 'rdoc'
   rdoc.title = "scout-text #{version}"
   rdoc.rdoc_files.include('README*')

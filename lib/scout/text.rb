@@ -1,0 +1,41 @@
+# scout-text main namespace and resource module (research/porting-plan.md D1).
+#
+# ScoutCoder: `Scout::Text` extends the global `Resource` module from
+# scout-essentials and sets pkgdir 'scout-text'. Asset access MUST use brackets:
+# `Scout::Text.share.text["greek.tsv"]` — dotted chains like `.share.text.greek.tsv`
+# nest into directory trees (ecosystem §7 trap). See research/w0-resource-probe.md:
+# repo-root `share/` IS on the pkgdir path maps (`current` map = {PWD}/{TOPLEVEL}/...),
+# so share assets stay at the repo root, not under lib/share/.
+module Scout
+  module Text
+    extend Resource
+    self.pkgdir = 'scout-text'
+  end
+end
+
+# --- Support (vendored, W0) -------------------------------------------------
+require 'scout/text/support/simple_dsl'   # Scout::Text::SimpleDSL  (plan D3)
+require 'scout/text/support/paths'        # Scout::Text::Paths      (plan D3b)
+
+# --- Subsystems (waves W1-W8; requires land with each wave, plan D1/D8) -----
+# W1: require 'scout/text/segment'
+# W2: require 'scout/text/bow/misc'
+#     require 'scout/text/bow/bow'
+#     require 'scout/text/bow/dictionary'
+#     require 'scout/text/text/misc'
+# W3: require 'scout/text/document'
+# W4: require 'scout/text/relationship'
+#     require 'scout/text/ner/NER'
+#     require 'scout/text/ner/token_trieNER'
+#     require 'scout/text/ner/ngram_prefix_dictionary'
+#     require 'scout/text/ner/finder'
+#     require 'scout/text/ner/brat'
+# W5: require 'scout/text/ner/rnorm'
+# W6: require 'scout/text/nlp/nlp'
+#     require 'scout/text/nlp/genia/sentence_splitter'
+#     require 'scout/text/nlp/spacy'
+# W7: require 'scout/text/ner/rner'
+#     require 'scout/text/ner/patterns'
+# W8: require 'scout/text/ner/g_norm_plus'
+#     require 'scout/text/ner/pubtator'
+#     require 'scout/text/document/corpus/pubmed'   # optional adapter (D4)

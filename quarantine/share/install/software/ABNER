@@ -1,0 +1,7 @@
+#!/bin/bash
+
+name='ABNER'
+url="http://pages.cs.wisc.edu/~bsettles/abner/abner.jar"
+
+install_jar "$name" "$url"
+

@@ -1,0 +1,27 @@
+diff --git a/lib/rbbt/document.rb b/lib/rbbt/document.rb
+index c6b435a..5779ff1 100644
+--- a/lib/rbbt/document.rb
++++ b/lib/rbbt/document.rb
+@@ -19,7 +19,7 @@ module DocID
+ 
+   def corpus
+     @corpus_index ||= begin
+-                        case corpus_path.path
++                        case corpus_path
+                         when Path   
+                           Document::Corpus.setup corpus_path.find
+                         when String
+@@ -40,11 +40,11 @@ module DocID
+     if Array === self
+       namespace, id, type = nil, nil, nil
+       docs = self.collect do |docid|
+-        self.get_corpus[docid]
++        self.corpus[docid]
+       end
+       Document.setup(docs, :corpus => corpus)
+     else
+-      text = self.get_corpus[self]
++      text = self.corpus[self]
+       namespace, id, type = self.split(":")
+       Document.setup(text, :namespace => namespace, :code => id, :type => type, :corpus => corpus)
+     end

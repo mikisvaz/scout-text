@@ -1,0 +1,135 @@
+# Reference report: porting rbbt-text → scout-text (evidence-backed)
+
+Source repo: `~/git/rbbt-text` (rbbt-text 1.6.0, read-only; NOTE: has an uncommitted fix in
+`lib/rbbt/document.rb` — corpus_path/get_corpus → corpus — porters should read the working tree,
+not git HEAD).
+Target repo: `/bulk/mvazque2/git/scout-text` (nearly empty: LICENSE, placeholder README.markdown,
+Rakefile, empty `lib/scout-text.rb`, minimal `test/test_helper.rb` from 2016).
+
+## 1. rbbt-text inventory (~106 files, ~3538 LOC in lib/)
+
+### lib tree
+- `lib/rbbt/segment.rb` (~200 loc) — core `Segment` module + `SegID` entity: `offset`,
+  `eend`/`end`, `range`, `segment_length`, `segid`/`id`, `self.sort` (overlap-aware),
+  `self.overlaps`, `self.clean_sort`, `self.split(text, segments)` (chunking text into
+  Segment/SegmentSpan pieces), `self.align(text, segments)`, `self.index(segments)`.
+- `lib/rbbt/segment/` — `annotation.rb` (AnnotID, SegmentAnnotation: type/docid/corpus,
+  `Segment.sort`, `Segment.overlaps`, `words`, `knowlture`?), `named_entity.rb` (NamedEntity
+  entity: entity_type falls back to `:type` annotation; report, html), `token.rb` (Token +
+  `Token.regexp_split`), `overlaps.rb` (SegmentRanges: pull, include?, offsets, split/overlaps
+  helpers on segments/corpora), `range_index.rb` (Segment::index → position-indexed lookup),
+  `transformed.rb` (~213 loc: `Transformed.transform`, `with_transform` — mutates text while
+  keeping segment offsets valid; core NLP utility), `segmented.rb` (Segmented: string that
+  remembers its segments), `relationship.rb` (Relationship Annotation, terms/type), `encoding.rb`
+  (bad_chars, ascii), `tsv.rb` (ENTIRELY COMMENTED OUT — dead code).
+- `lib/rbbt/document.rb` — `DocID` entity (`corpus_path` → corpus), `Document` entity
+  (namespace, code, type, corpus; `docid` = "namespace:code:type:digest"; `property :to`).
+- `lib/rbbt/document/annotation.rb` — `Document.define(type, &block)` DSL that wires the same
+  property into Document, DocID, SegID and Segment (cross-entity machinery).
+- `lib/rbbt/document/corpus.rb` — `Document::Corpus` (TokyoCabinet-backed doc store;
+  `Persist.open_tokyocabinet`; `claims` registry to lazily materialize namespaces).
+- `lib/rbbt/document/corpus/pubmed.rb` — PubMed corpus (depends on rbbt-sources!).
+- `lib/rbbt/ner/` — `NER.rb` (base class: `entities` class+instance, merge helpers),
+  `token_trieNER.rb` (328 loc, largest: trie index over tokenized text; `TokenTrieNER.tokenize`,
+  `Code`, `EnumeratedArray`, `process`, persistence of index), `regexpNER.rb` (RegExpNER over
+  SimpleDSL), `rner.rb` (229 loc, NERFeatures — rule-based NER over SimpleDSL config file),
+  `rnorm.rb` + `rnorm/` (Normalizer: cue_index + tokens; requires 'rbbt/sources/entrez' —
+  rbbt-sources!), `finder.rb` (Finder over normalizers/regexps), `patterns.rb` (PatternRelExt —
+  pattern-based relationship extraction using Transformed), `ngram_prefix_dictionary.rb`
+  (RubyInline C extension!), `brat.rb` (Brat standoff format loader; Rbbt.claim brat software),
+  `pubtator.rb` (REST via rest-client to NCBI PubTator; rate limiting logic).
+  Java/rjb-bound: `abner.rb`, `banner.rb`, `linnaeus.rb`, `oscar3.rb`, `oscar4.rb`,
+  `chemical_tagger.rb`, `g_norm_plus.rb`.
+- `lib/rbbt/nlp/` — `nlp.rb` (gdep chunking/merging over gdep parses), `spaCy.rb` (195 loc:
+  spaCy via RbbtPython/pycall; `SpaCy.segments`, `SpaCySpan`, `chunk_segments`, `dep_graph`,
+  `chunk_dep_graph`; requires 'rbbt/network/paths'), `genia/sentence_splitter.rb` (rjb + Geniass
+  software claim), `open_nlp/sentence_splitter.rb` (rjb + OpenNLP software/model claims).
+- `lib/rbbt/bow/` — `misc.rb` (stopwords from share; `$greek` transliteration hash — duplicated
+  data vs share/text/greek.tsv!), `bow.rb` (bag-of-words, stemmer gem), `dictionary.rb`.
+- `lib/rbbt/text/misc.rb` — `Misc.greek_characters` (TSV from share/text/greek.tsv).
+- `lib/rbbt/relationship.rb` — Relationship Annotation module.
+
+### share tree (resources)
+`share/wordlists/stopwords`, `share/text/greek.tsv`, `share/rner/config.rb` (51 lines, rule
+config for rner), `share/rnorm/cue_default` + `tokens_default` (DSL config files),
+`share/patterns/drug_induce_disease`, `share/install/software/*` (OpenNLP, Geniass install
+scripts; Brat claimed by URL in lib).
+
+### bin
+`bin/get_ppis.rb` — requires `rbbt/corpus/corpus`, `rbbt/sources/pubmed`,
+`rbbt/ner/chemical_tagger` — none of these exist in current lib tree → BROKEN, quarantine.
+
+### Existing documentation
+NONE. No README, no doc/ directory, no .md/.rdoc files in rbbt-text (verified by find). The
+Phase-2 "audit existing docs" collapses to: gemspec summary text + code comments. `doc_audit`
+phase will be thin; record this explicitly so the final report's "hallucinations" section is
+evidence-based (nothing to hallucinate against).
+
+### Tests (38 files, test/unit)
+Mirror lib layout. `test_helper.rb` redirects `Persist.cachedir`/`cache_dir` to
+`Rbbt.tmp.test.persistence`, tears down Persist connections. Tests for trieNER/rner/rnorm/
+transformed/overlaps are pure-ruby (good unit-test seeds). Tests for abner/banner/oscar4/
+genia/open_nlp/spaCy/g_norm_plus/linnaeus/chemical_tagger require Java/Python → integration
+candidates. No test/data dir.
+
+## 2. Ecosystem mapping (Phase 3 — who implements what)
+
+- rbbt-util 6.0.5 is a SHIM: `Rbbt.require_instead 'scout/...'` redirects to:
+  - scout-essentials: Annotation (`scout/annotation`), Resource/Path, Persist, Log, Misc, TmpFile,
+    Open, CMD, IndiferentHash, SOPT, Scout module (`pkgdir 'scout'`, `Scout.share` etc.).
+  - scout-gear: Entity (`scout/entity`), TSV (`scout/tsv`), Persist engines incl.
+    `open_tokyocabinet`, FixWidthTable, KnowledgeBase.
+  ⇒ scout-text should depend on scout-essentials (+ scout-gear for Entity/TSV), NOT rbbt-util.
+- `RbbtPython` (rbbt-util util/python, pycall) → equivalent `ScoutPython` in **scout-rig**
+  (`lib/scout/python/{run,util,paths,script}.rb`).
+- `SimpleDSL` (used by RegExpNER, NERFeatures/rner, rnorm tokens) lives ONLY in
+  `rbbt-util/lib/rbbt/util/simpleDSL.rb` — NOT ported to any scout gem yet. Needs vendoring in
+  scout-text (or depending on rbbt-util just for it — undesirable). Requires 'method_source'
+  optionally.
+- rbbt-sources (`rbbt/sources/entrez`, `rbbt/sources/pubmed`) — external gem dependency of
+  rnorm.rb and document/corpus/pubmed.rb → functionality consumed here, implemented elsewhere.
+- `rbbt/network/paths` (required by spaCy.rb) — implemented in rbbt-dm (data mining) gem;
+  a Scout equivalent exists in scout-ai (`lib/scout/network/paths.rb`). Dependency, not local.
+- Entity semantics: `extend Entity`, `property`, `annotation`, formats — scout-gear Entity.md is
+  the reference; Annotation.md in scout-essentials covers annotations.
+- Resource claims: `Rbbt.claim` → `Scout.claim`-style via Resource in scout-essentials
+  (`Scout.share`, pkgdir). scout-text should define its own resource module with pkgdir
+  'scout-text' to hold share/ assets.
+
+## 3. Available runtime environment (Ruby 3.3.1)
+Gems installed: scout-essentials 1.9.0, scout-gear 10.12.2, scout-rig 0.2.6, scout-ai,
+rbbt-util 6.0.5, rbbt-dm 1.3.1, stemmer 1.0.1, pycall 1.5.2, rest-client 2.1.0,
+RubyInline 3.14.0, method_source 1.1.0, tokyocabinet 1.32.0. rjb NOT installed ⇒ all Java NERs
+cannot even load here (quarantine/integration).
+
+## 4. Porting tier suggestion (informational, not prescriptive)
+- Tier A pure-Ruby core (port first, fully unit-testable): segment.rb, segment/{annotation,
+  named_entity, token, overlaps, range_index, transformed, segmented, relationship, encoding},
+  document.rb, document/annotation.rb, document/corpus.rb, ner/{NER, token_trieNER, regexpNER,
+  rner, rnorm (minus entrez require), finder, patterns}, bow (vendor stopwords/greek data),
+  text/misc. Skip segment/tsv.rb (dead).
+- Tier B external-process: spaCy (pycall; fixture/integration), open_nlp/genia (rjb).
+- Tier C external-service/software: pubtator (REST, needs stub+fixture), brat (software claim),
+  oscar*/banner/abner/linnaeus/g_norm_plus/chemical_tagger (Java), ngram_prefix_dictionary
+  (RubyInline C), bin/get_ppis.rb (broken requires).
+- Data fixes while porting: bow/misc `$greek` hash duplicates share/text/greek.tsv (verify which
+  is authoritative); `trigger_terms.define_as_url` points to a CNIO URL that is likely dead.
+
+## 5. scout-essentials successful-audit artifacts to replicate (structure evidence)
+`research/` in scout-essentials 1.9.0 contains: implementation-inventory-*.md (with file:line
+anchors), behavior-probes.md, doc-audit-findings.md, ecosystem-attribution.md,
+synthesis-report.md (module→concept→doc mapping), annotations-data-analysis.md,
+design-philosophy-analysis.md. Doc tree: doc/StartHere.md, doc/user/*, doc/developer/*.
+Rakefile: Juweler + Rake::TestTask `test/**/test_*.rb`.
+
+## 6. Test-layer mapping per user's advice
+- Unit (deterministic, no infra): Segment sort/overlaps/split/index, Transformed, Token, rner,
+  rnorm (with injected normalizer tables), regexpNER, token_trieNER (real lexicon from TmpFile),
+  NamedEntity, DocID/SegID round-trips with a fake in-memory corpus, bow with vendored stopwords,
+  encoding, Document.define wiring with stub block, corpus claims with fake claim block.
+- Fixtures: capture spaCy segment output, PubTator response bodies (record/replay), brat .ann
+  files (tiny handmade), gdep parse outputs.
+- Integration (tagged): spaCy via ScoutPython (python3 env exists: micromamba python3),
+  PubTator REST (network), TokyoCabinet corpus.
+- Quarantine: rjb-based NERs, RubyInline NER, bin/get_ppis.rb, entrez-dependent rnorm paths —
+  each with reason recorded.

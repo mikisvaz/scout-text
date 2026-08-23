@@ -1,0 +1,127 @@
+#!/bin/bash
+
+INSTALL_HELPER_FILE="$1"
+RBBT_SOFTWARE_DIR="$2"
+source "$INSTALL_HELPER_FILE"
+
+name='Geniass'
+url="http://www.nactem.ac.uk/y-matsu/geniass/geniass-1.00.tar.gz"
+
+
+get_pkg "$name" "$url"
+uncompress_pkg "$name"
+
+cd "$(echo $OPT_BUILD_DIR/`ls $OPT_BUILD_DIR |head -n 1`)" 
+
+pwd > /tmp/pwd
+ls > /tmp/ls
+
+cat >> Makefile <<'EOF'
+libgeniass.so: maxent.o  blmvm.o
+	$(CXX) $(CFLAGS) -o $@ -shared $^
+EOF
+
+cat Makefile| sed 's/\(CFLAGS\s*=\)/\1 -fPIC/' > /tmp/clean.Makefile
+mv /tmp/clean.Makefile Makefile
+
+make geniass
+make libgeniass.so
+
+move_opt "$name" "$extra"
+
+mkdir lib
+mv libgeniass.so lib
+
+cd "$OPT_BUILD_DIR/$name"
+
+mkdir ruby
+cat > ruby/extconf.rb <<'EOF'
+require 'mkmf-rice'
+dir_config('geniass')
+have_library('geniass')
+create_makefile('Geniass')
+EOF
+
+cat > ruby/Geniass.cpp <<'EOF'
+#include "rice/rice.hpp"
+
+#include <iostream>
+#include <iomanip>
+#include <string>
+#include <list>
+#include <cstdio>
+#include <cstdlib>
+#include <fstream>
+#include <sstream>
+#include "../maxent.h"
+
+using namespace Rice;
+using namespace std;
+
+bool geniass_loaded = false;
+
+bool geniass_is_loaded(Object self){ return(geniass_loaded); };
+
+ME_Model model;
+void load_geniass(Object self){
+    printf("loading model");
+    string modelFile = "model1-1.0";
+    model.load_from_file(modelFile.c_str());
+    geniass_loaded = true;
+    printf("..done\n");
+}
+
+void split(string& str, vector<string>& tokens)
+{
+    istringstream in(str);
+    char c;
+
+    while (in){
+        string token;
+        token = "";
+        while (in.get(c) && (c != '\t')) token.push_back(c);
+        tokens.push_back(token);
+    }
+}
+
+Object label(Object self, String rb_line){
+    vector<string> tokens;
+    ME_Sample s;
+
+    string line = rb_line.c_str();
+    split(line, tokens);
+
+    for(vector<string>::const_iterator token = tokens.begin() + 1;
+        token != tokens.end(); ++token){
+        s.add_feature(*token);
+    }
+
+    (void) model.classify(s);
+    string label = s.label;
+    VALUE x;
+    x = rb_str_new_cstr(label.c_str());
+    return(x);
+}
+
+extern "C"
+void Init_Geniass()
+{
+  Class rb_cGeniass =
+    define_class("Geniass")
+    .define_method("geniass_is_loaded", &geniass_is_loaded)
+    .define_method("load_geniass", &load_geniass)
+    .define_method("label", &label)
+    ;
+}
+
+
+EOF
+
+cd ruby
+ruby extconf.rb --with-geniass-dir="$OPT_DIR/$name"  
+make
+
+setup "$name" "$extra"
+
+
+
