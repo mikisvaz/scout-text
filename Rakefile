@@ -12,6 +12,7 @@ Juwelier::Tasks.new do |gem|
   gem.summary = %q{Text mining functionality for the Scout ecosystem (port of rbbt-text)}
   gem.description = %q{Segmentation, documents, corpora, named entity recognition, NLP and bag-of-words utilities ported from rbbt-text onto scout-essentials/scout-gear. Legacy Java-bridge tools are quarantined, not shipped.}
   gem.email = 'miguel.vazquez@ddm-bold.com'
+  gem.authors = ['Miguel Vazquez']
 
   # Files: shipped lib code + share data assets ONLY.
   # quarantine/ and research/ are excluded by construction (whitelist).

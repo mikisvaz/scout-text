@@ -1,26 +1,116 @@
-scout-text===================
+# scout-text
 
-Description goes here.
+Text-centered functionality for the Scout ecosystem, ported from
+[rbbt-text](https://github.com/mikisvaz/rbbt-text) 1.6.0 (see `research/` for
+the full porting record, and `quarantine/README.md` for what was deliberately
+not ported).
 
-Contributing to scout-text
-------------------------------------------
+scout-text provides:
 
--   Check out the latest master to make sure the feature hasn't been
-    implemented or the bug hasn't been fixed yet.
--   Check out the issue tracker to make sure someone already hasn't
-    requested it and/or contributed it.
--   Fork the project.
--   Start a feature/bugfix branch.
--   Commit and push until you are happy with your contribution.
--   Make sure to add tests for it. This is important so I don't break it
-    in a future version unintentionally.
--   Please try not to mess with the Rakefile, version, or history. If
-    you want to have your own version, or is otherwise necessary, that
-    is fine, but please isolate to its own commit so I can cherry-pick
-    around it.
+- **Segment** primitives — offset-carrying String entities (`Segment`,
+  `SegID`, `Token`, `NamedEntity`, `Transformed`, `Segmented`) with split /
+  align / relocate / overlap operations and a `RangeIndex`.
+- **Document / Corpus** — `Document` + `DocID` identifiers and a
+  TokyoCabinet-backed `Corpus` with pluggable namespace claims.
+- **NER** family — `NER` dispatch, `TokenTrieNER` (dictionary matching over a
+  token trie), `RegExpNER` (DSL-defined regexps), `Finder` (lexicon lookup +
+  normalization), `Brat` (standoff format I/O), `GNormPlus` / `Pubtator`
+  (external services), `RNER` (CRF++ tagger), `Patterns` (chunk-pattern
+  relation extraction).
+- **NLP** — Gdep chunking (external), Geniass sentence splitting (external),
+  spaCy bindings (optional).
+- **Bag of words** — `BagOfWords`, TF-IDF / KL dictionaries, greek
+  transliteration, stopwords.
 
-Copyright
----------
+rbbt-text is a text-processing library; it has **never** provided document
+classification, and neither does this port.
 
-Copyright (c) 2026 Miguel Vazquez. See
-LICENSE.txt for further details.
+## Relationship to the Scout ecosystem
+
+| gem | role |
+|---|---|
+| `scout-essentials` | runtime foundation: `Entity`/`Annotated`, `TSV`, `Path`/`Resource`, `Persist`, `Misc`, `Log` |
+| `scout-gear` | persistence adapters (TokyoCabinet, `FixWidthTable`, `TSVAdapter`) and the `Entity` DSL used by Document annotations |
+| `scout-rig` | **optional**: `ScoutPython` bridge used by `Scout::Text::SpaCy` when the gem is present |
+| `rbbt-sources` | **optional adapters only**: `require 'scout/text/ner/rnorm/entrez'` or `scout/text/document/corpus/pubmed` will use `rbbt/sources/*` if installed; scout-text itself never requires rbbt-util |
+
+Runtime dependencies: `scout-essentials`, `scout-gear`, `tokyocabinet`,
+`stemmer`, `rest-client`. Optional: `scout-rig` (spaCy), `rbbt-sources`
+(entrez/pubmed), `CRF++` native lib (rner), `pycall`+spacy (nlp).
+
+## Install
+
+```
+gem install scout-text
+```
+
+From a checkout:
+
+```
+bundle install
+rake test
+```
+
+## Usage sketch
+
+```ruby
+require 'scout/text'
+
+# Segments carry offsets
+s = Scout::Text::Segment.setup("BRAF is a kinase", 0)
+s.offset            # => 0
+s.segid             # => "0:15" style id string
+
+# Tokenize (default split keeps ';' attached to its token)
+Scout::Text::Token.tokenize("a; b c")
+
+# NER over a lexicon trie
+ner = Scout::Text::TokenTrieNER.new({'gene' => {'BRAF' => '001'}})
+ner.match("BRAF is a kinase")
+
+# Corpus with a claim
+corpus = Scout::Text::Document::Corpus.setup('corpus_dir')
+corpus.add_document(Scout::Text::Document.setup("Some text", 'TEST', '1', 'TEXT'))
+corpus['TEST:1:TEXT']
+```
+
+Every example above is exercised by the test suite (see `doc/testing.md`).
+
+## Assets
+
+`Scout::Text` is a Resource with `pkgdir 'scout-text'`. Shipped share assets:
+
+| asset | loaded by |
+|---|---|
+| `share/text/greek.tsv` | `Scout::Text::Greek`, `Misc.greek_characters` |
+| `share/wordlists/stopwords` | `Scout::Text.stopwords` (lazy) |
+| `share/rnorm/tokens_default` | `Scout::Text::Rnorm::Tokenizer` (SimpleDSL config) |
+| `share/rnorm/cue_default` | `Scout::Text::Rnorm::CueIndex` (SimpleDSL config) |
+| `share/rner/config.rb` | `Scout::Text::RNER` (SimpleDSL config) |
+| `share/patterns/drug_induce_disease` | `Scout::Text::PatternRelExt` (data) |
+| `share/install/software/{Gdep,Geniass,GNormPlus}` | software install claims (`:gdep`/`:geniass`/`:gnormplus` tagged) |
+
+Bracket-path rule: always `Scout::Text.share.text["greek.tsv"]` — a dotted
+`.text.greek.tsv` walks the *directory* chain, not the file (see
+`research/ecosystem-attribution.md`).
+
+## Tests
+
+Three layers (see `doc/testing.md`): `test/unit` (offline, deterministic,
+runs by default with `rake test`), `test/integration` (tag-gated:
+`:network`, `:python`, `:gdep`, `:geniass`, `:crfpp`, `:gnormplus`,
+`:tokyocabinet`), `test/system` (sparse end-to-end). Integration runs with
+`rake test:integration` (defaults `TAGS=all`) and omit cleanly when a
+dependency or the network is unavailable.
+
+## What is NOT here
+
+8 lib files, 1 bin, and 8 install scripts were quarantined (Java/rjb-based
+NER tools with dead upstream URLs, plus one dead duplicate). See
+`quarantine/README.md` for the per-file reasons and revival chains.
+`lib/rbbt/segment/tsv.rb` was dropped entirely (it was fully commented out;
+scout-gear `Persist::TSV` covers the serialization need).
+
+## License
+
+MIT (as rbbt-text). See LICENSE.
