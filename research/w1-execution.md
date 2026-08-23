@@ -5,7 +5,7 @@ Ported and tested per `research/porting-plan.md` §D2 rows 1-8, 10; bug fixes B1
 
 | row | upstream | target | action taken |
 |---|---|---|---|
-| 1 | `lib/rbbt/segment.rb` | `lib/scout/text/segment.rb` | requires → scout; `alias end eend` kept; `SegID#eend` id-string quirk kept + documented in header comment; commented `String#docid` block dropped |
+| 1 | `lib/rbbt/segment.rb` | `lib/scout/text/segment.rb` | requires → scout; `alias end eend` kept; `SegID#eend` id-string quirk kept + documented in header comment; commented `String#docid` block dropped — attribution fixed in W3: that dead block lived at the bottom of **document.rb** (row 12), not segment.rb; segment.rb only keeps the eend quirk doc |
 | 2 | `segment/annotation.rb` | `segment/annotation.rb` | `Misc.obj2digest` → `Misc.digest`; `self.info` → `self.annotation_info` (see §4 deviation d1) |
 | 3 | `segment/named_entity.rb` | `segment/named_entity.rb` | port; `entity` degrades to raw code when no format registered (documented in file header) |
 | 4 | `segment/token.rb` | `segment/token.rb` | port; default split regex kept (`;` rides along); new dedicated `Token.tokenize` unit test (2 tests) |

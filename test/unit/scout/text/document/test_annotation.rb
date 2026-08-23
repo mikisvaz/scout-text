@@ -93,10 +93,23 @@ class TestDocumentAnnotation < Test::Unit::TestCase
     # array of documents: an Array of Documents is itself a Document (Entity
     # :both semantics), so `collect` maps the property over the list.
     docs = Scout::Text::Document.setup([text1, text2])
+    # deviation d1 (locked): `define`d properties are NOT auto-collected on an
+    # Array receiver — the Array itself does not respond_to the property
+    # (probe: NoMethodError "undefined method `stub_ner' for #<Array>"). The
+    # shipped contract is explicit collect.
+    assert_raise(NoMethodError) { docs.stub_ner }
     ner = docs.collect{|doc| doc.stub_ner}
     assert_equal 2, ner.length
     assert_equal %w(TP53 CDK5R1), ner.first.collect{|s| s.to_s}
     assert ner.flatten.first.segid.include?("TEST:")
+
+    # D1 (W3 Critic repair): PIN the negative — `define`d properties are NOT
+    # auto-collected on an array receiver. The block's `self` is the Array, so
+    # `self.split(" ")` raises. This is the shipped contract (upstream never
+    # dispatched a define'd property on an array either; arrays go through
+    # `define_multiple`). Locked here so any future auto-collect change is a
+    # deliberate, gated behavior change — see w3-execution.md §3.
+    assert_raise(NoMethodError){ Scout::Text::Document.setup([text1, text2]).stub_ner }
   end
 
   def test_persist

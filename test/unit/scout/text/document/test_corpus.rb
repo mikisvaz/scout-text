@@ -41,6 +41,13 @@ class TestDocumentCorpus < Test::Unit::TestCase
       corpus.add_document(text)
 
       assert corpus.docids("TEST:").map(&:to_s).include?(text.docid)
+
+      # D1 (W3 Critic repair): dispatch a `:both` property through an ARRAY of
+      # DocIDs — this is the array path that DOES work (DocID#document is
+      # defined on the Entity, not through Document#define's instance_exec).
+      docs = corpus.docids("TEST:")
+      assert_equal 1, docs.document.length
+      assert_equal text, docs.document.first.to_s
     end
   end
 

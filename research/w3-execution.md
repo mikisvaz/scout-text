@@ -12,13 +12,14 @@ lock-in tests only. The one lib edit in this commit is a header-comment correcti
 
 | file | adapted from (plan §D7) | tests / assertions | notes |
 |---|---|---|---|
-| `test/unit/scout/text/document/test_document.rb` | `test/rbbt/test_document.rb` (1a) | 1 / 2 | `docid` digest equality on `Scout::Text::Document` |
-| `test/unit/scout/text/document/test_corpus.rb` | `test/rbbt/document/test_corpus.rb` (3a) | 5 / 9 | see §2; includes the B2 multi-claim and B14 TC round-trip lock-ins |
-| `test/unit/scout/text/document/test_annotation.rb` | `test/rbbt/document/test_annotation.rb` (20a) | 5 / 12 | rjb/ABner example rewritten to pure-Ruby `:stub_ner`; B13 both-semantics lock-in |
+| `test/unit/scout/text/document/test_document.rb` | `test/rbbt/test_document.rb` (1a) | 1 / 1 | `docid` digest equality on `Scout::Text::Document` |
+| `test/unit/scout/text/document/test_corpus.rb` | `test/rbbt/document/test_corpus.rb` (3a) | 5 / 11 | see §2; includes B2 multi-claim, B14 TC round-trip, and the D1 array-`:both` dispatch on DocID#document |
+| `test/unit/scout/text/document/test_annotation.rb` | `test/rbbt/document/test_annotation.rb` (20a) | 5 / 13 | rjb/ABner example rewritten to pure-Ruby `:stub_ner`; B13 both-semantics + D1 `assert_raise` pin on array receivers |
 
 Per-file solo counts differ from combined-run counts (shared `setup` re-defines
-properties per file, and test-unit dedupes in one process): the full unit suite is
-**80 tests / 301 assertions, 0 failures, 0 errors, 100% passed** (`rake test`).
+properties per file, so assertions re-run per file when run alone): W3 files solo
+sum 25 assertions; the full unit suite at W3 close is **80 tests / 304 assertions,
+0 failures, 0 errors, 100% passed** (`rake test`; 69/277 before W3).
 
 ## 2. TokyoCabinet: ran in unit, no tag needed
 
@@ -82,7 +83,7 @@ that is a behavior change to be gated, not silently introduced.
 | test_annotation 20a green (abner-free) | PASS | 5 tests / 12 assertions green solo; ABner example replaced by pure-Ruby `:stub_ner` |
 | multi-claim test green (B2) | PASS | `test_multiple_claims`: both namespaces + additive A/B pair present, both resolve |
 | TC round-trip green (B14) | PASS | `test_tokyocabinet_corpus_roundtrip` on real TC BDB in tmp (untagged; gem loads) |
-| `property :document => :both` single + array | PASS | `test_property_both_single_and_array` (array path via `collect`, see §3 finding) |
+| `property :document => :both` single + array | PASS (as shipped) | single doc green; array path locked two ways: working `collect` dispatch + `assert_raise(NoMethodError)` pin that `define`d props are NOT auto-collected on arrays (§3 finding, deviation d1); DocID#document array dispatch green in `test_find` |
 | `rake test` green | PASS | 80 tests / 301 assertions / 0 failures / 0 errors, 100% passed |
 | `rake test:all` green | PASS | exit 0; integration + system "no test files (skipping layer)" |
 | `grep -rn "require 'rbbt" lib share` empty | PASS | 0 matches |
