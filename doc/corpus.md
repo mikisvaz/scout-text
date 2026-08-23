@@ -33,7 +33,7 @@ TokyoCabinet BDB (or any object) with the corpus protocol:
 - `[](docid)` — lookup; forces external encoding; when missing, consults the
   **claims** registry; returns a `Document` annotated with the corpus.
 - TC adapter calls (`read_and_close` / `write_and_close` / `prefix`) are
-  provided by scout-gear's `Persist::TSVAdapter` (verified in W3: the calls
+  provided by scout-gear's `TSVAdapter` (verified in W3: the calls
   exist there, no shim was needed).
 
 ### Claims
@@ -49,7 +49,7 @@ on each `claim`.)
 
 `setup` opens the given path as a BDB via scout-gear
 `Persist.open_tokyocabinet(..., :single, "BDB")`, extends it with
-`Document::Corpus` + `Persist::TSVAdapter`, and closes it. Round-trip over a
+`Document::Corpus` + `TSVAdapter`, and closes it. Round-trip over a
 real TC db is locked by `test_corpus.rb#test_tokyocabinet_corpus_roundtrip`
 (runs untagged; the `tokyocabinet` gem is a runtime dependency).
 

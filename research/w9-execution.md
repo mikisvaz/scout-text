@@ -73,3 +73,28 @@ no invented APIs.
   release-time task outside this sandbox.
 - Coverage matrix does not name README/CHANGELOG; those are extra, per plan
   D9 ("README rewrite" row).
+
+## Phase-6 repair round (final doc audit NEEDS_WORK)
+
+Every fix below was verified against the actual code BEFORE editing the doc.
+
+| defect | files changed | evidence from code |
+|---|---|---|
+| D1 fixtures labeled "recorded" + stale planned-contents block | test/fixtures/README.md | `test/fixtures/pubtator/sample.txt`, `gnormplus/sample_output.tab` were authored in W8 from the documented formats (w8-execution deviation 2/3); README now says SYNTHESIZED, no network capture; planned-contents boilerplate deleted (doc/testing.md is the provenance authority) |
+| D2 wrong constant paths | README.markdown:87-88, doc/assets.md:10-11, doc/bow.md:28+dictionary refs | `lib/scout/text/ner/rnorm/tokens.rb:25 class Tokenizer` (inside `module Scout; module Text`), `cue_index.rb:20 class CueIndex`, `bow/dictionary.rb:21/34/141 class Dictionary / Dictionary::TF_IDF / Dictionary::KL` |
+| D3a Token default regex | doc/segment.md | `lib/scout/text/segment/token.rb:18 def self.tokenize(text, split_at = /\s|(\(\)|[-."':,])/, start = 0)` quoted verbatim |
+| D3b Segment.sort default | doc/segment.md | `lib/scout/text/segment.rb:99 def self.sort(segments, inline = true)` |
+| D3c make_absolute / collisions | doc/segment.md | `grep make_absolute lib/scout/text/segment/*.rb` -> only `make_relative` exists; `overlaps.rb:68 def self.collisions(main, secondary)` is module-level |
+| D3d Transformed signatures | doc/segment.md | `transformed.rb:18 def self.transform(text, segments, replacement = nil, &block)`; `with_transform(text, replace_segments, replacement = nil)` |
+| D3e skip_segments semantics | doc/segment.md | `segment.rb:142 def self.split(text, segments, skip_segments = false)`, `:165 if not skip_segments` -> emits matched segments as chunks; doc now says flag controls chunk emission, not overlap dropping |
+| D3f alias end eend | doc/segment.md | live probe: `s.end == s.eend` -> true (end IS callable via receiver); locked in test_segment.rb |
+| D4 ner.md invented APIs | doc/ner.md | brat parser `case id[0] when "T"/"#"/"R"` only (lib/scout/text/ner/brat.rb:20-27) -> A/E claim removed; `token_trieNER.rb:263 def initialize(type = nil, file = nil, options)` -> lexicon is positional, `:lexicon` removed; `Misc.regex2ignore_case` sentence removed (grep: no such method anywhere in lib) |
+| D5 dictionary header + arabic | lib/scout/text/bow/dictionary.rb, doc/bow.md | header rewritten to nested `Scout::Text::Dictionary::*`; `bow/misc.rb:118-124 def arabic` returns 1 for `/^I$/`, etc. (roman->arabic), doc fixed |
+| D6 Persist::TSVAdapter | doc/corpus.md | `lib/scout/text/document/corpus.rb:29 corpus.extend TSVAdapter` (top-level module); header comment in that file already documents the swap |
+| D7 README segid example | README.markdown:62 | live probe: `Document.setup('abc','TEST','test_doc1').docid` = `TEST:test_doc1::900150983cd24fb0d6963f7d28e17f72`, segment segid = that + `:1..2`; test_segment.rb:17 asserts `docid:offset..eend`; README example uses the real digest + `0..14` |
+
+Re-verification after repairs: `rake test` 157 tests / 565 assertions /
+0 failures / 0 errors; `rake test:all` EXIT=0 with TAGS= and TAGS=all;
+`gem build` (via `rake gemspec && gem build scout-text.gemspec`) succeeds;
+`grep -rn 'rbbt' lib share` still only the 2 sanctioned rescues + provenance
+comments; rbbt-text still ` M lib/rbbt/document.rb` only.

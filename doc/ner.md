@@ -14,9 +14,10 @@ each chunk (`ner.rb` defines the `Segmented` hook).
 
 Dictionary matcher over a token trie (`ner/token_trieNER.rb`):
 
-- `TokenTrieNER.new(lexicon, options)` — lexicon is a Hash (token chain →
-  code/type) or TSV; options `:lexicon`, `:type`, `:longest_match`,
-  `:slack`, `:split_at`, `:no_clean`, `:stem`.
+- `TokenTrieNER.new(type = nil, file = nil, options)` — the lexicon is the
+  positional `file` argument (a TSV path, or a Hash of token-chain →
+  code/type loaded by `define`); options `:longest_match`, `:slack`,
+  `:split_at`, `:no_clean`, `:stem`, `:persist`.
 - `TokenTrieNER.clean(token, stem = false)` — downcases, removes `-`,
   upcase-only tokens keep case, optional `stemmer` stemming.
 - `match(text)` walks tokens through the trie; `:END` nodes produce
@@ -47,9 +48,6 @@ rner.match("Calcium channels")
   chunks are returned instead of the entities — upstream's dead line 47 made
   the true-branch always return a single chunk; the port returns the correct
   chunk layout. With false (default) it returns the matched entities.
-- Case-insensitive matching via `Misc.regex2ignore_case`-style flags on the
-  built regexps (upstream `define_regexp` semantics preserved).
-
 ## Finder
 
 Lexicon lookup + normalization (`ner/finder.rb`):
@@ -74,9 +72,10 @@ T1	Gene 0 4	BRAF
 R1	Relation Arg1:T1 Arg2:T2
 ```
 
-`Scout::Text::Brat.process(text)` parses entity (T), relation (R), attribute
-(A), event (E) lines into `NamedEntity`/`Relationship` annotations with
-correct offsets against the paired `.txt`. The parser tolerates dangling
+`Scout::Text::Brat.process(text)` parses three line kinds — entity (`T`),
+note (`#`, which back-fills `.code` on the referenced entity) and relation
+(`R`) — into `NamedEntity`/`Relationship` annotations. Brat attribute (`A`)
+and event (`E`) lines are **not** handled. The parser tolerates dangling
 references (locked: the shipped fixture deliberately contains an `R2` whose
 `Arg1:T10` is absent, mirroring what our trimmed fixture produces). Upstream
 `test_brat.rb` had zero assertions; the port has 17 (fixture

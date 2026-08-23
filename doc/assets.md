@@ -7,8 +7,8 @@ shipped (the other eight upstream install scripts are quarantined):
 |---|---|---|---|
 | 1 | `share/text/greek.tsv` | `Scout::Text::Greek`, `Misc.greek_characters` | 3 columns, 49 rows; single source of truth for greek (adopted U1); collision order first-wins |
 | 2 | `share/wordlists/stopwords` | `Scout::Text.stopwords` (lazy) | 184 entries; mirrored into `$stopwords` on first use |
-| 3 | `share/rnorm/tokens_default` | `Scout::Text::Rnorm::Tokenizer` | SimpleDSL config; rewritten to `Scout::Text::Greek.*` / `Scout::Text.stopwords` accessors (no `$greek`/`$stopwords` globals, no rbbt require) |
-| 4 | `share/rnorm/cue_default` | `Scout::Text::Rnorm::CueIndex` | SimpleDSL config |
+| 3 | `share/rnorm/tokens_default` | `Scout::Text::Tokenizer` | SimpleDSL config; rewritten to `Scout::Text::Greek.*` / `Scout::Text.stopwords` accessors (no `$greek`/`$stopwords` globals, no rbbt require) |
+| 4 | `share/rnorm/cue_default` | `Scout::Text::CueIndex` | SimpleDSL config |
 | 5 | `share/rner/config.rb` | `Scout::Text::RNER` | SimpleDSL config (`tokens`/`transform`/`compare`/`template`) |
 | 6 | `share/patterns/drug_induce_disease` | `Scout::Text::PatternRelExt` | data-only pattern file |
 | 7 | `share/install/software/Gdep` | `Scout::Text.software.opt.Gdep` | install claim; `:gdep` tagged |

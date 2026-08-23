@@ -39,17 +39,19 @@ resolves it back to a `SegmentAnnotation` via its segid + type.
 
 ## Class-level operations
 
-- `Segment.sort(segments, inline = false)` — stable sort, longer segments
-  first; with `inline: true` overlapping segments are ordered by length so
-  nested ones sit adjacent to their container.
+- `Segment.sort(segments, inline = true)` — by default (`inline: true`)
+  overlapping segments are ordered by length so nested ones sit adjacent to
+  their container; `inline: false` falls back to a reverse offset sort.
 - `Segment.overlaps(sorted)` — keeps segments overlapping the previous one
   (input must be `sort`ed and reversed). `Segment.clean_sort(segments)` =
   `sort` minus the overlapping ones.
-- `Segment.split(text, segments, skip_segments = false)` — rewrites `text` so
-  each segment becomes a `Segmented` chunk carrying absolute offsets
-  (`Segment.setup(chunk, text_offset)`). With `skip_segments: true`
-  overlapping segments are dropped (negative-offset trick) instead of
-  erroring.
+- `Segment.split(text, segments, skip_segments = false)` — rewrites `text`
+  into chunks carrying absolute offsets (`Segment.setup(chunk, text_offset)`).
+  `skip_segments` controls whether each *matched* segment is emitted as its
+  own chunk: `false` (default) yields `[pre, segment, pre, segment, ...]`;
+  `true` yields only the between-segment text (segments skipped as chunks).
+  Overlapping segments are always dropped via the negative-offset skip before
+  chunking, regardless of this flag.
 - `Segment.align(text, parts)` — inverse operation: sequentially `index`es
   parts into `text`, mutating each part to carry `pre_offset + offset`.
 - `Segment.relocate(segment, original, target, pad = 20)` — finds the segment
@@ -61,9 +63,11 @@ resolves it back to a `SegmentAnnotation` via its segid + type.
 
 `SegmentRanges` is mixed into both `Segment` and `SegID`:
 
-`pull`/`push` (expand/shrink a range), `make_relative`/`make_absolute`,
+`pull`/`push` (expand/shrink a range), `make_relative`,
 `range_in(other)`, `includes?(other)`, `overlaps?(other)`, `overlaps(list)`
-(collect segments overlapping `self`), `collisions(list)`.
+(collect segments overlapping `self`). `SegmentRanges.collisions(main,
+secondary)` is a **module-level** method (`SegmentRanges.collisions(...)`,
+not `segment.collisions`) comparing two sorted collections.
 
 ## RangeIndex
 
@@ -76,21 +80,24 @@ re-read around writes.
 
 ## Token
 
-`Token` = `Segment` + `original` annotation. `Token.tokenize(text,
-split_at = /(?:\s|\(|\))/)` splits into tokens; the pre-match arithmetic
-carries offsets, and **a capture group in `split_at` becomes a token itself**
-(so a custom split can keep separators). Default regex quirk (preserved from
-upstream): the semicolon is *not* in the default split class, so `"a; b"`
-tokenizes to `["a;", "b"]` — `;` rides along with the preceding token.
+`Token` = `Segment` + `original` annotation.
+`Token.tokenize(text, split_at = /\s|(\(\)|[-."':,])/, start = 0)` splits into
+tokens; the pre-match arithmetic carries offsets, and **the capture group in
+`split_at` becomes a token itself** (so a custom split can keep separators).
+Default regex quirk (preserved from upstream): the semicolon is *not* in the
+default split class, so `"a; b"` tokenizes to `["a;", "b"]` — `;` rides along
+with the preceding token.
 
 ## Transformed
 
 `Transformed` provides *offset-preserving* mutation through an undo stack
 (`@transformed_segments` / `@transformation_stack`):
 
-- `transform(segment, replacement = nil, &block)` — replace one segment
-  (string or offset range), recording the old value.
-- `with_transform(*segments, &block)` — transform, run block, restore.
+- `Transformed.transform(text, segments, replacement = nil, &block)` —
+  replace the given segment(s) in `text` (a String or Proc `replacement`, or
+  the block), recording the old values; returns the transformed text.
+- `Transformed.with_transform(text, replace_segments, replacement = nil)` —
+  transform, run the block, restore; yields the transformed text.
 - `shift` — shift offsets of a segment to match the surrounding
   transformations; returns nil (skip) when the range overlaps an already
   transformed segment.
@@ -120,10 +127,10 @@ replaces them via the transform stack (offsets stay correct).
    segment text. For a real segment of the same span this coincidentally
    works only when lengths agree; the upstream behavior is kept verbatim and
    documented (test: `test/unit/scout/text/test_segment.rb`).
-2. **`alias end eend`** — upstream defines `end` as an alias of `eend`
-   (`segment.rb`). On modern Ruby `end` is a reserved word, so it cannot be
-   *called* as a normal method, but the alias exists because `relocate` and
-   range code paths reference it. Kept for compatibility.
+2. **`alias end eend`** — `end` is aliased to `eend` (needed by
+   `Segment.relocate` and the range code paths). `end` *is* callable via an
+   explicit receiver — `segment.end == segment.eend` — even though `end` is a
+   reserved word when written as a bare method name. Kept verbatim.
 3. **`Token` default split keeps `;`** with the preceding token (above).
 4. **`NamedEntity#html` does not escape** the segment text (attribute
    quoting only). Kept; noted so nobody "fixes" it silently.

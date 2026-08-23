@@ -59,7 +59,7 @@ require 'scout/text'
 # Segments carry offsets
 s = Scout::Text::Segment.setup("BRAF is a kinase", 0)
 s.offset            # => 0
-s.segid             # => "0:15" style id string
+s.segid             # => "<docid>:<offset>..<eend>", e.g. "TEST:test_doc1::900150983cd24fb0d6963f7d28e17f72:0..14"
 
 # Tokenize (default split keeps ';' attached to its token)
 Scout::Text::Token.tokenize("a; b c")
@@ -84,8 +84,8 @@ Every example above is exercised by the test suite (see `doc/testing.md`).
 |---|---|
 | `share/text/greek.tsv` | `Scout::Text::Greek`, `Misc.greek_characters` |
 | `share/wordlists/stopwords` | `Scout::Text.stopwords` (lazy) |
-| `share/rnorm/tokens_default` | `Scout::Text::Rnorm::Tokenizer` (SimpleDSL config) |
-| `share/rnorm/cue_default` | `Scout::Text::Rnorm::CueIndex` (SimpleDSL config) |
+| `share/rnorm/tokens_default` | `Scout::Text::Tokenizer` (SimpleDSL config) |
+| `share/rnorm/cue_default` | `Scout::Text::CueIndex` (SimpleDSL config) |
 | `share/rner/config.rb` | `Scout::Text::RNER` (SimpleDSL config) |
 | `share/patterns/drug_induce_disease` | `Scout::Text::PatternRelExt` (data) |
 | `share/install/software/{Gdep,Geniass,GNormPlus}` | software install claims (`:gdep`/`:geniass`/`:gnormplus` tagged) |

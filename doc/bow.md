@@ -21,11 +21,11 @@ Source: `lib/scout/text/bow/{misc,bow,dictionary}.rb`, `lib/scout/text/text/misc
 
 ## Dictionary (TF-IDF / KL)
 
-`Scout::Text::TF_IDF` and `Scout::Text::KL` (`bow/dictionary.rb`) rank terms
+`Scout::Text::Dictionary::TF_IDF` and `Scout::Text::Dictionary::KL` (`bow/dictionary.rb`) rank terms
 from a document × term TSV.
 
 ```ruby
-tf_idf = Scout::Text::TF_IDF.new(tsv)
+tf_idf = Scout::Text::Dictionary::TF_IDF.new(tsv)
 tf_idf.best(:limit => 10)   # exactly 10 terms
 ```
 
@@ -84,5 +84,6 @@ shipped) — documented; can be vendored later if needed.
 
 - `BagOfWords::TriggerTerms` — dead URL claim removed (B15); the term list
   is now caller-provided.
-- `String#arabic` — converts arabic-indic digits in-place; `#is_special?`
+- `String#arabic` — converts ROMAN NUMERALS to arabic integers (`"I"` → 1,
+  `"V"` → 5, `"X"` → 10; simple romans only, `nil` otherwise); `#is_special?`
   and `#downcase_first` are used by the tokenizer transforms.

@@ -10,9 +10,11 @@
 #   large dictionaries).
 #
 # ScoutCoder: `Misc.obj2digest` -> `Misc.digest` (same scout swap as
-# segment/annotation.rb); classes stay TOP-LEVEL (`Dictionary`, not nested) —
-# upstream defines them at top level and shipped code + tests reference them
-# unqualified (U6 spirit: keep the global surface stable).
+# segment/annotation.rb). Upstream defined `Dictionary`/`TF_IDF`/`KL` at top
+# level; here they are nested under `Scout::Text` as
+# `Scout::Text::Dictionary` / `Scout::Text::Dictionary::TF_IDF` /
+# `Scout::Text::Dictionary::KL` (lexical resolution keeps in-file references
+# working unchanged).
 require 'scout/text/bow/bow'
 
 module Scout
