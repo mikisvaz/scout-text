@@ -42,5 +42,11 @@ class TestGreek < Test::Unit::TestCase
     # non-colliding names round-trip exactly
     assert_equal("beta", inv[g['beta']])
     assert_equal("delta", inv[g['delta']])
+    # Upstream rbbt/bow/misc.rb spelled the letter name `lamda`; the port normalizes
+    # the spelling to `lambda` (share/text/greek.tsv header + row `λ lambda l`).
+    # Note the map is name -> transliteration (the char is the tsv's first column,
+    # surfaced by Misc.greek_characters instead).
+    assert_equal("l", g['lambda'])
+    assert_equal("lambda", inv['l'])
   end
 end

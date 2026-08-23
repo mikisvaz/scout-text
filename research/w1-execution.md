@@ -10,7 +10,7 @@ Ported and tested per `research/porting-plan.md` §D2 rows 1-8, 10; bug fixes B1
 | 3 | `segment/named_entity.rb` | `segment/named_entity.rb` | port; `entity` degrades to raw code when no format registered (documented in file header) |
 | 4 | `segment/token.rb` | `segment/token.rb` | port; default split regex kept (`;` rides along); new dedicated `Token.tokenize` unit test (2 tests) |
 | 5 | `segment/overlaps.rb` | `segment/overlaps.rb` | port; mixed into Segment + SegID as in source |
-| 6 | `segment/range_index.rb` | `segment/range_index.rb` | B12 probe: scout-gear **keeps** `FixWidthTable.get :memory, value_size, true` and `add_range` — upstream call used verbatim; file mode through `Persist.persist(..., :fwt, ...)` unchanged |
+| 6 | `segment/range_index.rb` | `segment/range_index.rb` | B12 probe: scout-gear **keeps** `FixWidthTable.get :memory, value_size, true` and `add_range`; the in-memory path is kept verbatim, but the file-mode `Persist.persist(..., :fwt, ...)` wrapper is REPLACED by a direct `FixWidthTable.get(persist_file, value_size, update)` + `write?`/`read` handling (scout-gear fwt engine registration differs; see range_index.rb header) |
 | 7 | `segment/transformed.rb` | `segment/transformed.rb` | dead commented `self.sort` (upstream 186-211) dropped, recorded here; rest verbatim |
 | 8 | `segment/segmented.rb` | `segment/segmented.rb` | port verbatim |
 | 10 | `segment/encoding.rb` | `segment/encoding.rb` | port verbatim |
@@ -53,7 +53,7 @@ Per-file unit counts: test_segment 12/26 (incl. eend-quirk lock-in 19→21 — s
 
 | check | result | evidence |
 |---|---|---|
-| adapted unit tests green (test_segment 12a, overlaps 78a, transformed 54a, named_entity 11a, annotation 5a, range_index 3a, encoding 4a + new token 8a) | PASS | `rake test` → 51 tests, 185 assertions, 0 failures, 0 errors, 100% passed |
+| adapted unit tests green (test_segment 12t/26a, overlaps 6t/78a, transformed 16t/54a, named_entity 3t/11a, annotation 2t/5a, range_index 1t/3a, encoding 2t/4a, token 2t/8a + W0 smokes 7t/9a) | PASS | per-file sums to 198 when each file runs ALONE (test-unit re-runs shared setup); under one `rake test` process the suite reports 51 tests / 185 assertions (deduped), 0 failures, 0 errors, 100% passed |
 | probe `Segment.split/align/relocate` | PASS | exercised green through test_segment (split/align) + test_transformed (`with_transform`/`restore`); `relocate` used by `SegID.setup(...).segment` path in test_annotation |
 | `Transformed.transform/restore` | PASS | 16/16 transformed tests green (incl. nested + html transforms) |
 | `RangeIndex` round-trip | PASS | in-memory + TmpFile file mode, both queries green (1/1) |

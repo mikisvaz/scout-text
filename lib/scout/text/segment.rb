@@ -9,8 +9,9 @@
 #   quirks"): `Segment#id == segid` vs `SegmentAnnotation#id == annotid` differ, and
 #   `SegID#eend` is only meaningful for id-strings. Do not "fix".
 # - `alias end eend` KEPT (needed by `Segment.relocate` which calls `segment.end`).
-# - the commented-out `String#docid` block at the bottom was DROPPED (dead code, plan
-#   row 1 note).
+# - the commented-out `String#docid` block that sits at the bottom of upstream
+#   `document.rb` (NOT segment.rb) was DROPPED in `lib/scout/text/document.rb`
+#   (dead code, plan row 12 note). segment.rb itself carries no such block.
 # - `DocID`/`Document` references stay lexically valid inside `module Scout::Text`.
 #
 # ScoutCoder: `property :x => :single` exists in scout-gear Entity (verified W1 probe);

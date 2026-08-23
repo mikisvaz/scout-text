@@ -1,7 +1,10 @@
 # Adapted from rbbt-text 1.6.0: test/rbbt/segment/test_range_index.rb (plan §D7).
-# B12 adaptation: scout-gear FixWidthTable keeps `FixWidthTable.get :memory, ...`
-# (engine/persist shim) so the upstream call is used verbatim; file mode round-trips
-# through Persist.persist with the fwt engine as upstream.
+# B12 adaptation: the in-memory path keeps the upstream `FixWidthTable.get :memory,
+# value_size, true` call verbatim (scout-gear still ships that class-method shim).
+# The file-mode path does NOT go through `Persist.persist(..., :fwt, ...)` anymore:
+# range_index.rb calls `FixWidthTable.get(persist_file, value_size, update)` directly
+# and handles `write?`/`read` itself, because scout-gear registers the fwt engine
+# differently (see range_index.rb header, research/w1-execution.md §4 d-B12).
 require File.expand_path('../../../test_helper', File.dirname(File.expand_path(__FILE__)))
 require 'scout/text/document'
 require 'scout/text/document/corpus'

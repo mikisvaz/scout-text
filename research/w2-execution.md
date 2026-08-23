@@ -114,3 +114,9 @@ exactly 1; `best` without limit returns every term (`tf_idf.keys.length`).
 - [x] `rake test:all` green (integration/system skipped layers, exit 0)
 - [x] `grep -rn "require 'rbbt" lib share` → empty
 - [x] `git -C ~/git/rbbt-text status --porcelain` → ` M lib/rbbt/document.rb` only
+
+## 7. W9 audit ledger
+
+- stemmer `require` guard verified by inspection only: the gem IS installed in this
+  environment, so the informative raise-on-use path (`Scout::Text::BagOfWords.words`
+  without stemmer) is untested — revisit in W9 with a clean gem env.
