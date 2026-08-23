@@ -1,5 +1,7 @@
 # Segment core
 
+*User guide - segments, tokens and transforms.*
+
 Source: `lib/scout/text/segment.rb` + `segment/{annotation,named_entity,token,overlaps,range_index,transformed,segmented,encoding}.rb`
 (upstream `lib/rbbt/segment*.rb`, plan rows 1-8, 10). Tests:
 `test/unit/scout/text/test_segment.rb`, `test/unit/scout/text/segment/`.

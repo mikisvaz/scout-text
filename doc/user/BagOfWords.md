@@ -1,5 +1,7 @@
 # Bag of words, dictionaries, greek, stopwords
 
+*User guide - bag-of-words and lexical utilities.*
+
 Source: `lib/scout/text/bow/{misc,bow,dictionary}.rb`, `lib/scout/text/text/misc.rb`
 (plan rows 40-43). Tests: `test/unit/scout/text/bow/`.
 

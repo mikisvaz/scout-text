@@ -1,5 +1,7 @@
 # NER family
 
+*User guide - named entity recognition.*
+
 Source: `lib/scout/text/ner/*.rb` (plan rows 16-34) + `lib/scout/text/relationship.rb`
 (row 39). Tests: `test/unit/scout/text/ner/`, tagged integration under
 `test/integration/scout/text/ner/`.

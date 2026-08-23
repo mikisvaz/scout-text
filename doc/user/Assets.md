@@ -1,5 +1,7 @@
 # Assets
 
+*User guide - shipped data assets.*
+
 `Scout::Text` is a Resource with `pkgdir 'scout-text'`. Nine share assets are
 shipped (the other eight upstream install scripts are quarantined):
 

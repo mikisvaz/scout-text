@@ -1,5 +1,7 @@
 # NLP
 
+*User guide - NLP utilities (Gdep, Geniass, spaCy).*
+
 Source: `lib/scout/text/nlp/nlp.rb`, `nlp/genia/sentence_splitter.rb`,
 `nlp/spacy.rb` (plan rows 35, 36, 38). Tests: unit fakes in
 `test/unit/scout/text/nlp/`, real runs `:gdep` / `:geniass` / `:python`

@@ -50,7 +50,7 @@ is locked by a test; the locking test is named. `research/porting-plan.md`
 - **U1 — greek unification delta.** `$inverse_greek` collisions now resolve
   **first-wins** (`e → epsilon`, `o → omicron`); upstream's literal hash was
   last-wins (`e → eta`, `o → omega`). Only `transform.greek_letter`
-  outputs are affected. Documented in the tsv header and `doc/bow.md`.
+  outputs are affected. Documented in the tsv header and `doc/user/BagOfWords.md`.
 - **U2 — entrez/PubMed are opt-in adapters.** Upstream required
   `rbbt/sources/entrez` at load of rnorm. The port keeps the core rbbt-free;
   `require 'scout/text/ner/rnorm/entrez'` /

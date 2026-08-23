@@ -1,5 +1,7 @@
 # Document, DocID and Corpus
 
+*User guide - documents, docids and the corpus store.*
+
 Source: `lib/scout/text/document.rb`, `document/annotation.rb`,
 `document/corpus.rb`, `document/corpus/pubmed.rb` (plan rows 12-15). Tests:
 `test/unit/scout/text/document/`.
@@ -30,7 +32,7 @@ TokyoCabinet BDB (or any object) with the corpus protocol:
 - `docids(*prefix)` — key listing with `namespace:` prefix support; returns
   `DocID`s annotated with the corpus.
 - `documents(*prefix)` — resolved documents.
-- `[](docid)` — lookup; forces external encoding; when missing, consults the
+- `self[docid]` — lookup; forces external encoding; when missing, consults the
   **claims** registry; returns a `Document` annotated with the corpus.
 - TC adapter calls (`read_and_close` / `write_and_close` / `prefix`) are
   provided by scout-gear's `TSVAdapter` (verified in W3: the calls

@@ -1,9 +1,11 @@
 # scout-text
 
 Text-centered functionality for the Scout ecosystem, ported from
-[rbbt-text](https://github.com/mikisvaz/rbbt-text) 1.6.0 (see `research/` for
-the full porting record, and `quarantine/README.md` for what was deliberately
-not ported).
+[rbbt-text](https://github.com/mikisvaz/rbbt-text) 1.6.0 (see
+[doc/StartHere.md](doc/StartHere.md) for the documentation map,
+[research/](research/) for the full porting record, and
+[quarantine/README.md](quarantine/README.md) for what was deliberately not
+ported).
 
 scout-text provides:
 
@@ -24,6 +26,20 @@ scout-text provides:
 
 rbbt-text is a text-processing library; it has **never** provided document
 classification, and neither does this port.
+
+## Documentation
+
+Documentation is organized by audience, starting at
+[doc/StartHere.md](doc/StartHere.md):
+
+- **[user/](doc/user/)** - using scout-text: getting started, core
+  concepts, and one topic guide per subsystem (segmentation, corpus, NER,
+  NLP, bag-of-words, shipped assets).
+- **[developer/](doc/developer/)** - extending scout-text: architecture,
+  the rbbt-text porting record, the layered test suite, and quarantine.
+- **[research/](research/)** - the forensic audit trail that produced this
+  port (inventories, coverage matrix, wave execution logs). Point-in-time
+  record, not maintained docs.
 
 ## Relationship to the Scout ecosystem
 
@@ -74,7 +90,7 @@ corpus.add_document(Scout::Text::Document.setup("Some text", 'TEST', '1', 'TEXT'
 corpus['TEST:1:TEXT']
 ```
 
-Every example above is exercised by the test suite (see `doc/testing.md`).
+Every example above is exercised by the test suite (see [doc/developer/Testing.md](doc/developer/Testing.md)).
 
 ## Assets
 
@@ -96,7 +112,7 @@ Bracket-path rule: always `Scout::Text.share.text["greek.tsv"]` — a dotted
 
 ## Tests
 
-Three layers (see `doc/testing.md`): `test/unit` (offline, deterministic,
+Three layers (see [doc/developer/Testing.md](doc/developer/Testing.md)): `test/unit` (offline, deterministic,
 runs by default with `rake test`), `test/integration` (tag-gated:
 `:network`, `:python`, `:gdep`, `:geniass`, `:crfpp`, `:gnormplus`,
 `:tokyocabinet`), `test/system` (sparse end-to-end). Integration runs with
