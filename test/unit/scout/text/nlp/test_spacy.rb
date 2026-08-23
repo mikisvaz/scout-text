@@ -92,40 +92,67 @@ class TestSpaCyUnit < Test::Unit::TestCase
     assert_nil Scout::Text::Paths.dijkstra(graph, source, ["no-such-id"])
   end
 
-  def test_config_no_target_reads_the_tmp_target_b4
-    base = "# fake base config\n"
-    filled = "# filled by spacy\n"
-
-    # Stub CMD.cmd exactly like upstream would call it: :spacy binary, init fill-config.
-    cmd_class = Class.new do
+  # Shared CMD.cmd stub: records calls and writes the fake `spacy init fill-config`
+  # output so SpaCy.config's B4 path (read the tmp target actually written) runs
+  # end-to-end without a spacy install.
+  def config_cmd_stub
+    Class.new do
+      @calls = []
+      class << self
+        attr_accessor :calls
+      end
       def self.cmd(*args, &block)
-        (@@calls ||= []) << args
-        # spacy init fill-config <baseconfig> <tmptarget> -> write the fake output
+        self.calls << args
         str = args[1]
         if str =~ /init fill-config (\S+) (\S+)/
           Open.write($2, "# filled by spacy\n")
         end
         self
       end
-      def self.calls; @@calls ||= []; end
       def self.read; "# irrelevant"; end
     end
+  end
 
-    # Inject the stub into the namespace where spacy.rb resolves CMD.
+  # W8 Critic D2: save the ORIGINAL Object::CMD before stubbing and restore it in
+  # ensure — `remove_const` alone deleted the real scout CMD module on cleanup.
+  def with_cmd_stub(cmd_class)
+    orig = Object.const_defined?(:CMD, false) ? Object.const_get(:CMD) : nil
     Object.send(:remove_const, :CMD) if Object.const_defined?(:CMD, false)
     Object.const_set(:CMD, cmd_class)
-
-    result = Scout::Text::SpaCy.config(base)
-    result_path = Scout::Text::SpaCy.tmp['spacy'] rescue nil
-
-    # B4 lock-in: upstream raised NameError here (undefined local targetconfig).
-    assert_equal filled, result
-    assert_equal 1, cmd_class.calls.length
-    assert_match(/init fill-config/, cmd_class.calls.first[1])
+    yield cmd_class
   ensure
-    # W6 Critic D2 hygiene: the stub was installed as Object::CMD, so Object::CMD
-    # is what gets restored (the previous `Scout.send(:remove_const, :CMD)` targeted
-    # the wrong constant and would delete the REAL scout CMD module).
     Object.send(:remove_const, :CMD) if Object.const_defined?(:CMD, false)
+    Object.const_set(:CMD, orig) if orig
+  end
+
+  def test_config_no_target_reads_the_tmp_target_b4
+    base = "# fake base config\n"
+    filled = "# filled by spacy\n"
+    cmd_class = config_cmd_stub
+
+    with_cmd_stub(cmd_class) do
+      result = Scout::Text::SpaCy.config(base)
+      # B4 lock-in: upstream raised NameError here (undefined local targetconfig).
+      assert_equal filled, result
+      assert_equal 1, cmd_class.calls.length
+      assert_match(/init fill-config/, cmd_class.calls.first[1])
+    end
+  end
+
+  def test_config_target_branch_uses_the_given_target_b4
+    base = "# fake base config\n"
+    filled = "# filled by spacy\n"
+    cmd_class = config_cmd_stub
+
+    TmpFile.with_file do |target|
+      with_cmd_stub(cmd_class) do
+        result = Scout::Text::SpaCy.config(base, target)
+        assert_equal filled, result
+        assert_equal 1, cmd_class.calls.length
+        assert_match(/init fill-config/, cmd_class.calls.first[1])
+        # the given target really received the filled config
+        assert_equal filled, Open.read(target)
+      end
+    end
   end
 end

@@ -25,7 +25,7 @@ Require chain: `lib/scout/text.rb` now requires `scout/text/ner/rner` and
 
 Availability probes (D4, pulled forward from W9): `test_nlp.rb` (:gdep),
 `genia/test_sentence_splitter.rb` (:geniass), `test_spacy.rb` (:python) each
-`omit` when `Scout::Text.software.opt.Gdep.exists?`/Geniass/spacy-import fails,
+`omit` when `File.exist?(File.join(ENV['HOME'], '.scout-text', 'software', 'opt', 'Gdep'))`/Geniass/spacy-import fails,
 so missing software omits instead of erroring.
 
 ## 3. W6 Critic repairs D1-D5 (all landed)
@@ -63,9 +63,9 @@ so missing software omits instead of erroring.
 
 | check | result | evidence |
 |---|---|---|
-| NERFeatures unit green | PASS | 10 tests / 21 assertions |
+| NERFeatures unit green | PASS | 10 tests / 25 assertions |
 | rner loads + informative error | PASS | `rake test` includes `test_rner` green; RuntimeError message locked |
-| patterns unit green | PASS | 6 tests / 12 assertions |
+| patterns unit green | PASS | 7 tests / 18 assertions |
 | tagged tests omit cleanly | PASS | `TAGS=` integration: 16 tests / 14 omissions / 0 errors |
 | `rake test` green | PASS | 146 tests, 525 assertions, 0 failures, 0 errors |
 | `rake test:all` green-by-default | PASS | EXIT=0 both `TAGS=` and `TAGS=all` |

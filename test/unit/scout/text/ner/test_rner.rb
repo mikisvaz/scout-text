@@ -129,10 +129,19 @@ B
 
   # NEW lock-in (plan row 30): the module must load without CRF++ and NER.new must
   # fail with the INFORMATIVE error, not a leaked LoadError/NameError.
+  # NOTE (W8 D5): initialize keeps the UPSTREAM order (CRFPP require first, then
+  # the nil-model check), so no-args raises the model message; the CRFPP message
+  # needs a model argument. test_rner_extra.rb covers the nil-model branch with
+  # the require stubbed out.
   def test_ner_new_without_crfpp_raises_informative_error
+    # CRFPP is absent here, so BOTH branches raise the CRFPP message (upstream
+    # initialize order: require first). The nil-model branch alone is covered
+    # in test_rner_extra.rb.
     err = assert_raise(RuntimeError){ Scout::Text::NER.new }
     assert_include err.message, "CRF++"
     assert_include err.message, "CRFPP"
+    err2 = assert_raise(RuntimeError){ Scout::Text::NER.new('some/model') }
+    assert_include err2.message, "CRF++"
   end
 
 end

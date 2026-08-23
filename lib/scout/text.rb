@@ -51,9 +51,13 @@ require 'scout/text/nlp/spacy'
 # (stemmer optional; uses the live relationship + the fixed nlp).
 require 'scout/text/ner/rner'
 require 'scout/text/ner/patterns'
-# W8: require 'scout/text/ner/g_norm_plus'
-#     require 'scout/text/ner/pubtator'
-#     require 'scout/text/document/corpus/pubmed'   # optional adapter (D4)
+# W8 (rows 22, 28, 15): g_norm_plus (:gnormplus-tagged install claim, U4),
+# pubtator (rest-client rescue-wrapped), pubmed (optional adapter: the file
+# itself loads WITHOUT rbbt-sources and only registers the PMID claim when the
+# rescue succeeds — D4/U2, see the file header).
+require 'scout/text/ner/g_norm_plus'
+require 'scout/text/ner/pubtator'
+require 'scout/text/document/corpus/pubmed'
 # OPT-IN entrez adapter (plan D4 / adopted U2). NOT loaded by the main chain:
 # users `require 'scout/text/ner/rnorm/entrez'` explicitly to register an
 # entrez resolver backed by rbbt-sources. Core stays rbbt-free either way.

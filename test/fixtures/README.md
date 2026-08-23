@@ -12,3 +12,11 @@ Do NOT add network-dependent fixtures; record and replay only.
   header lines, used by the finder+rnorm integration test (offline).
 - `brat/sample.ann` — W4: trimmed upstream inline .ann (24 -> 22 entities,
   T10/T21 dropped; dangling R2 deliberate). See test_brat.rb header.
+- `pubtator/sample.txt` — W8: recorded Pubtator response body (2 PMIDs,
+  4 + 2 gene mention rows) for parser replay without network.
+- `gnormplus/sample_output.tab` — W8: recorded GNormPlus output shape
+  (PMID|t|/PMID|a| headers + start<TAB>literal<TAB>code mention rows, 6 rows
+  across 2 documents) for the output-parsing lock-in.
+
+All planned fixture slots are now landed (brat W4, lexicons W5, spacy doubles
+live inline in test_spacy.rb W6, pubtator + gnormplus W8).

@@ -13,10 +13,13 @@ require 'scout/text/segment/transformed'
 require 'scout/text/ner/regexpNER'
 require 'scout/text/ner/token_trieNER'
 require 'scout/text/nlp/nlp'
+require 'scout/text/relationship'
 begin
   require 'stemmer'
+  STEMMER_MISSING = false
 rescue LoadError
   # Optional: the stem: chunk-pattern matcher raises on use instead of at load.
+  STEMMER_MISSING = true
 end
 
 module Scout
@@ -53,7 +56,9 @@ module Scout
 
         when key =~ /(.*)\[stem:(.*)\]/
           chunk_type, chunk_value = $1, $2
-          Proc.new{|chunk| (chunk_type == "all" or (Array === chunk.type ? chunk.type.include?(chunk_type) : chunk.type == chunk_type)) and 
+          Proc.new{|chunk|
+            raise NotImplementedError, "the 'stemmer' gem is required for [stem:...] chunk patterns; add it to your Gemfile (runtime dep of scout-text)" if STEMMER_MISSING
+            (chunk_type == "all" or (Array === chunk.type ? chunk.type.include?(chunk_type) : chunk.type == chunk_type)) and
             chunk.split(/\s+/).select{|w| w.stem == chunk_value.stem}.any?}
 
         when key =~ /(.*)\[(.*)\]/

@@ -222,7 +222,10 @@ module Scout
         require_python!
         TmpFile.with_file(base) do |baseconfig|
           if target
+            # upstream returned the TmpFile.with_file(base) block value (a String
+            # path), not the filled config; return what the target now contains.
             CMD.cmd(:spacy, "init fill-config #{baseconfig} #{target}")
+            Open.read(target)
           else
             # B4 fix: upstream read an undefined local `targetconfig`; read the tmp
             # target that was actually written instead.

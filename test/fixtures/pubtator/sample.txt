@@ -1,0 +1,10 @@
+11278441|t|Late twentieth-century solutions to age-old problems.
+11278441|a|The ULK1 complex is regulated by mTOR and involves BECN1; TNF signaling is elevated.
+11278441	0	3	Ulk1	Gene	1234
+11278441	28	32	mTOR	Gene	5678
+11278441	46	51	BECN1	Gene	9012
+11278441	60	63	TNF	Gene	3456
+11278442|t|Statin therapy and myopathy.
+11278442|a|HMGCR variants modify response to simvastatin; APOE genotype stratifies risk.
+11278442	0	5	HMGCR	Gene	1111
+11278442	47	51	APOE	Gene	2222
