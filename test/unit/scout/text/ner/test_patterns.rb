@@ -27,16 +27,30 @@ class TestPatternRelExtUnit < Test::Unit::TestCase
   end
 
   def test_stem_branch_raises_when_stemmer_missing
+    # D2 (W8 review): force-and-restore the flag (PY_BRIDGE_MISSING idiom) so the
+    # guard branch executes deterministically even when the stemmer gem IS
+    # installed in this environment.
     key = "NP[stem:gene]"
     proc = Scout::Text::PatternRelExt.transform_key(key)
     assert_kind_of Proc, proc
-    chunk = nil
-    if STEMMER_MISSING
-      err = assert_raise(NotImplementedError){ proc.call(chunk) }
+
+    orig = Scout::Text::PatternRelExt.const_defined?(:STEMMER_MISSING, false) ?
+             Scout::Text::PatternRelExt.const_get(:STEMMER_MISSING) : :undefined
+    begin
+      Scout::Text::PatternRelExt.send(:remove_const, :STEMMER_MISSING) if orig != :undefined
+      Scout::Text::PatternRelExt.const_set(:STEMMER_MISSING, true)
+      err = assert_raise(NotImplementedError){ proc.call(nil) }
       assert_include err.message, 'stemmer'
-    else
-      # stemmer present: call succeeds (no raise) on a nil chunk is not possible;
-      # build a minimal chunk and just assert no NotImplementedError surfaces.
+    ensure
+      Scout::Text::PatternRelExt.send(:remove_const, :STEMMER_MISSING) if
+        Scout::Text::PatternRelExt.const_defined?(:STEMMER_MISSING, false)
+      if orig != :undefined
+        Scout::Text::PatternRelExt.const_set(:STEMMER_MISSING, orig)
+      end
+    end
+    # with the real environment restored: gem present -> no guard raise on a
+    # minimal chunk; gem absent -> guard raises (already proven above).
+    if ! orig
       chunk = "the gene targets".split(" ").first
       def chunk.type; 'NP'; end
       def chunk.split(*a); ["gene"]; end

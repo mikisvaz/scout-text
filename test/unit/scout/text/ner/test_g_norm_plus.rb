@@ -1,8 +1,9 @@
 # Adapted from rbbt-text 1.6.0: test/rbbt/ner/test_g_norm_plus.rb (plan row 22,
-# §D7 mapping: output-parsing unit test with recorded fixture + :gnormplus
+# §D7 mapping: output-parsing unit test with a SYNTHESIZED fixture (built from
+# the documented output format, no real run captured) + :gnormplus
 # integration for the real run). Upstream had 2 tests (one disabled `_test_match`),
 # both requiring the installed GNormPlus software; here the offline part is a
-# claims-registered check and the output parsing is locked via the recorded
+# claims-registered check and the output parsing is locked via the synthesized
 # .tab fixture, and the real runs are in test/integration (tagged :gnormplus).
 require File.expand_path(File.dirname(__FILE__)) + '/../../../test_helper.rb'
 require 'scout/text/ner/g_norm_plus'
@@ -21,11 +22,11 @@ class TestGNormPlus < Test::Unit::TestCase
     assert path.respond_to?(:produce)
   end
 
-  # Output-parsing lock-in on the recorded .tab body. Upstream GNormPlus writes
+  # Output-parsing lock-in on the SYNTHESIZED .tab body. Upstream GNormPlus writes
   # one `PMID|t|title` / `PMID|a|abstract` header pair per document followed by
   # `start<TAB>literal<TAB>code` mention rows; `process` returns the mentions of
   # every file it was given. Our fixture mirrors that shape.
-  def test_parse_recorded_output
+  def test_parse_synthesized_output
     body = Open.read(File.join(File.expand_path(__FILE__), '../../../../../fixtures/gnormplus/sample_output.tab'))
     mentions = {}
     body.split("\n").each do |line|

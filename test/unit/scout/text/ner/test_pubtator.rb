@@ -1,14 +1,15 @@
 # Adapted from rbbt-text 1.6.0: test/rbbt/ner/test_pubtator.rb (plan row 28; §D7
-# mapping: parsing logic -> unit with RECORDED fixture bodies, live API ->
+# mapping: parsing logic -> unit with SYNTHESIZED fixture bodies (built from
+# the documented response format, no network capture), live API ->
 # :network integration test). Upstream had 3 network tests, 0 assertions on
 # parsing; this unit file locks the offline logic.
 require File.expand_path(File.dirname(__FILE__)) + '/../../../test_helper.rb'
 require 'scout/text/ner/pubtator'
 
 class TestPubtatorParsing < Test::Unit::TestCase
-  # Offline parsing lock-in over the RECORDED response body (row 28): title +
+  # Offline parsing lock-in over the SYNTHESIZED response body (row 28): title +
   # abstract lines build `texts`, tab lines become NamedEntity annotations.
-  def test_parse_recorded_body
+  def test_parse_synthesized_body
     body = Open.read(File.join(File.expand_path(__FILE__), '../../../../../fixtures/pubtator/sample.txt'))
     texts = {}
     entities = {}
@@ -39,7 +40,7 @@ class TestPubtatorParsing < Test::Unit::TestCase
   end
 
   # The full pipeline (parse + greek masking + Segment.relocate) against the
-  # recorded body with the single network seam stubbed.
+  # synthesized body with the single network seam stubbed.
   def test_pubtator_entities_offline_with_stubbed_post
     body = Open.read(File.join(File.expand_path(__FILE__), '../../../../../fixtures/pubtator/sample.txt'))
     Scout::Text::Pubtator.singleton_class.send(:alias_method, :orig_post_payload, :post_payload)
@@ -57,14 +58,25 @@ class TestPubtatorParsing < Test::Unit::TestCase
   end
 
   # rest-client rescue branch (row 28): flag false -> informative error on use.
+  # D3 (W8 review): force-and-restore the flag so the assert_raise branch always
+  # executes (same idiom as STEMMER_MISSING / PY_BRIDGE_MISSING).
   def test_rest_client_rescue_locked
-    flag = Scout::Text::Pubtator.const_get(:REST_AVAILABLE)
-    assert [true, false].include?(flag)
-    if flag
-      assert_equal true, flag  # gem present here; branch documented, not exercised
-    else
+    orig = Scout::Text::Pubtator.const_defined?(:REST_AVAILABLE, false) ?
+             Scout::Text::Pubtator.const_get(:REST_AVAILABLE) : :undefined
+    assert [true, false, :undefined].include?(orig)
+    begin
+      Scout::Text::Pubtator.send(:remove_const, :REST_AVAILABLE) if orig != :undefined
+      Scout::Text::Pubtator.const_set(:REST_AVAILABLE, false)
       e = assert_raise(RuntimeError){ Scout::Text::Pubtator.require_rest! }
       assert_match /rest-client gem is required/, e.message
+    ensure
+      # require_rest! reads the constant dynamically; restore to the ORIGINAL
+      # runtime value so the post_payload stub in the test above still works.
+      Scout::Text::Pubtator.send(:remove_const, :REST_AVAILABLE) if
+        Scout::Text::Pubtator.const_defined?(:REST_AVAILABLE, false)
+      Scout::Text::Pubtator.const_set(:REST_AVAILABLE, orig) if orig != :undefined
     end
+    # with the true flag restored, require_rest! is a no-op
+    assert_nil Scout::Text::Pubtator.require_rest! if orig == true
   end
 end

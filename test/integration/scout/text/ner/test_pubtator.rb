@@ -10,8 +10,22 @@ class TestPubtatorNetwork < Test::Unit::TestCase
     omit "needs #{tags*" "}" unless tags.all?{|t| ScoutText::Tags.enabled?(t)}
   end
 
+  # D4 (W8 review): TAGS=all includes :network by definition. The extra probe
+  # below omits (not errors) when the sandbox has no outbound connectivity, so
+  # `TAGS=all rake test:all` stays green-by-default either way.
+  def network_available?
+    require 'socket'
+    Timeout.timeout(3) do
+      TCPSocket.new("www.ncbi.nlm.nih.gov", 443).close
+    end
+    true
+  rescue StandardError
+    false
+  end
+
   def test_pubtator_real_fetch
     requires :network
+    omit "no outbound network connectivity" unless network_available?
     corpus = Scout::Text::Document::Corpus.setup(Scout::Text.tmp["w8_corpus"])
     res = Scout::Text::Pubtator.pubtator_entities("11278441".split("|"))
     assert ! res.empty?
