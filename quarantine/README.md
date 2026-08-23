@@ -10,7 +10,7 @@ Governing plan: `research/porting-plan.md` §3 D5 (mechanics), §3 D2 (per-file 
 §4 (bug list), §7 U5 (adopted). Revival chains with full reasoning live in
 `research/inventory-ner.md` and `research/inventory-nlp.md`.
 
-## lib/ (7 quarantined files)
+## lib/ (8 quarantined files)
 
 | quarantined file | reason | revival chain |
 |---|---|---|
@@ -23,10 +23,10 @@ Governing plan: `research/porting-plan.md` §3 D5 (mechanics), §3 D2 (per-file 
 | `lib/rbbt/ner/oscar4.rb` | rjb; fetches a maven jar. | `research/inventory-ner.md` §OSCAR4; requires rjb + maven artifact access. |
 | `lib/rbbt/nlp/open_nlp/sentence_splitter.rb` | rjb; additionally **claims model `da-sent.bin` but the install script actually downloads the English `en-ud-ewt` model** — model-name mismatch recorded here per plan §4 B7 (no code fix; quarantined). | `research/inventory-nlp.md` §OpenNLP; requires rjb + OpenNLP jars; fix the model name on revival (correct name: the en-ud-ewt sentence model actually downloaded). |
 
-Note: that is **8 lib entries in the plan's count** (7 quarantine-copied + the dead
-`segment/relationship.rb`, which is also copied above); the plan's D2 summary counts
-"8 files" for the lib quarantine — file #9 of the mapping table — and treats
-`segment/tsv.rb` separately as a **drop**, not a quarantine (see below).
+Count: **8 quarantined lib files** (the 6 rjb/Java NER tools + the dead duplicate
+`segment/relationship.rb` + `nlp/open_nlp/sentence_splitter.rb`), matching the plan's
+D2 summary ("8 files"). The dropped `segment/tsv.rb` is **not** among them — it is a
+drop, not a quarantine (see below).
 
 ## bin/
 

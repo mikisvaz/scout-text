@@ -17,11 +17,21 @@
 # scout-ai lists it, scout-text does not add it as a hard runtime dep — spaCy features
 # are optional (`:python` tagged) and the require is inside rescue LoadError so the
 # module still loads without it.
-require 'fc'
+begin
+  require 'fc'
+rescue LoadError
+  # vendored verbatim; without 'fc' only weighted/random_weighted search is
+  # unavailable (plain dijkstra needs FastContainers too — spaCy is optional,
+  # plan D3b, so this stays a soft failure rather than a gemspec dependency)
+end
 
 module Scout
   module Text
     module Paths
+
+      # NOTE: weighted_dijkstra/random_weighted_dijkstra use upstream's
+      # `PriorityQueue` (from the 'fc' gem via a different name) and are unused
+      # in this port; kept only to stay verbatim with the vendored source.
 
       def self.extract_path(parents, start_node, end_node)
         path = [end_node]

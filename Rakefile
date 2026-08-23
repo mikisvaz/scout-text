@@ -49,7 +49,10 @@ def run_test_layer(dir)
     puts "no test files under test/#{dir} (skipping layer)"
     return
   end
-  sh "ruby -Ilib -Itest #{files.join(' ')}"
+  # NOTE: `ruby f1 f2` runs only the last file's suite under test-unit; require them
+  # through -e instead so every file in the layer is collected.
+  requires = files.collect { |f| "require './#{f}'" }.join('; ')
+  sh "ruby -Ilib -Itest -e \"#{requires}\""
 end
 
 namespace :test do
