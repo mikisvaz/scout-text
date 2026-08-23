@@ -1,51 +1,62 @@
-#: :type=:single
-#Character	Greek letter
-Α	Alpha
-α	alpha
-Β	Beta
-β	beta
-γ	gamma
-Γ	Gamma
-Δ	Delta
-δ	Delta
-Ε	Epsilon
-ε	epsilon
-Ζ	Zeta
-ζ	zeta
-η	eta
-Η	Eta
-Θ	Theta
-θ	theta
-ι	iota
-Ι	Iota
-Κ	Kappa
-κ	kappa
-λ	lamda
-Λ	Lamda
-Μ	Mu
-μ	mu
-ν	nu
-Ν	Nu
-Ξ	Xi
-ξ	xi
-ο	omicron
-Ο	Omicron
-π	pi
-Π	Pi
-Ρ	Rho
-ρ	rho
-ς	final sigma
-σ	sigma
-Σ	Sigma
-τ	tau
-Τ	Tau
-υ	upsilon
-Υ	Upsilon
-φ	phi
-Φ	Phi
-Χ	Chi
-χ	chi
-Ψ	Psi
-ψ	psi
-ω	omega
-Ω	Omega
+#: :type=:list
+#Character	Greek letter	Transliteration
+# Single source of truth for greek character data (adopted decision U1).
+# Columns: character -> [name, latin transliteration].
+#   Misc.greek_characters : char -> name        (lib/scout/text/text/misc.rb)
+#   $greek                : name -> translit    (lib/scout/text/bow/misc.rb)
+#   $inverse_greek        : translit -> name    (FIRST-NAME-WINS: when two
+#                            names share a transliteration, e.g. eta/epsilon
+#                            -> e, the name appearing FIRST in this table
+#                            wins; deterministic, documented, tested).
+# Transliterations are the 24 canonical latin forms from the inline hash in
+# upstream rbbt/bow/misc.rb (research/raw), including the upstream `lamda`
+# spelling normalized to `lambda`.
+Α	Alpha	a
+α	alpha	a
+Β	Beta	b
+β	beta	b
+γ	gamma	g
+Γ	Gamma	g
+Δ	Delta	d
+δ	delta	d
+Ε	Epsilon	e
+ε	epsilon	e
+Ζ	Zeta	z
+ζ	zeta	z
+η	eta	e
+Η	Eta	e
+Θ	Theta	th
+θ	theta	th
+ι	iota	i
+Ι	Iota	i
+Κ	Kappa	k
+κ	kappa	k
+λ	lambda	l
+Λ	Lambda	l
+Μ	Mu	m
+μ	mu	m
+ν	nu	n
+Ν	Nu	n
+Ξ	Xi	x
+ξ	xi	x
+ο	omicron	o
+Ο	Omicron	o
+π	pi	p
+Π	Pi	p
+Ρ	Rho	r
+ρ	rho	r
+ς	final sigma	s
+σ	sigma	s
+Σ	Sigma	s
+τ	tau	t
+Τ	Tau	t
+υ	upsilon	u
+Υ	Upsilon	u
+φ	phi	ph
+Φ	Phi	ph
+Χ	Chi	ch
+χ	chi	ch
+Ψ	Psi	ps
+ψ	psi	ps
+ω	omega	o
+Ω	Omega	o

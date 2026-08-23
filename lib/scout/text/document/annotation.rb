@@ -1,11 +1,14 @@
 # Ported from rbbt-text 1.6.0: lib/rbbt/document/annotation.rb (plan D2 row 13,
 # port-with-fixes).
 #
-# Fix vs upstream (plan B13): the at_exit teardown referenced
-# `Corpus::DocumentRepo::TC_CONNECTIONS`, a constant that NEVER EXISTED in rbbt-text
-# (verified against research/raw) — a latent NameError at interpreter exit.
-# Replaced with scout's real `Persist::CONNECTIONS` (scout-essentials persist.rb:31),
-# guarded with `defined?`.
+# Fix vs upstream (plan B13): the upstream TEST HELPER's at_exit teardown
+# referenced `Corpus::DocumentRepo::TC_CONNECTIONS`, a constant that NEVER
+# EXISTED in rbbt-text (verified against research/raw) — a latent NameError at
+# interpreter exit. The fix therefore does NOT belong in this lib file (there is
+# nothing to fix here): test/test_helper.rb closes scout's real
+# `Persist::CONNECTIONS` (scout-essentials persist.rb:31), guarded with
+# `defined?`. This file is a plain port; only the B13 verification note below
+# applies.
 #
 # ScoutCoder: `property :x`, `property :x => :multiple` and `DocID.property` /
 # `SegID.property` / `Segment.property` all verified working on scout-gear Entity in
