@@ -42,9 +42,11 @@ require 'scout/text/text/misc'
 # W3: require 'scout/text/document'
 # W4 delivered (ner/NER, token_trieNER, ngram_prefix_dictionary, finder, brat, relationship live above).
 require 'scout/text/ner/rnorm'
-# W6: require 'scout/text/nlp/nlp'
-#     require 'scout/text/nlp/genia/sentence_splitter'
-#     require 'scout/text/nlp/spacy'
+# W6: nlp chain (spacy.rb rescues LoadError for scout-rig internally, D3c).
+# surface; but the plan D1 lists it in the chain, so it loads (python bridge optional).
+require 'scout/text/nlp/nlp'
+require 'scout/text/nlp/genia/sentence_splitter'
+require 'scout/text/nlp/spacy'
 # W7: require 'scout/text/ner/rner'
 #     require 'scout/text/ner/patterns'
 # W8: require 'scout/text/ner/g_norm_plus'

@@ -1,8 +1,9 @@
 # Adapted from rbbt-text 1.6.0: test/rbbt/ner/test_brat.rb (plan §D7, row 19).
 # Upstream test had ZERO assertions (it only `iii`-dumped the parse result), so the
-# plan requires >= 4 real assertions on a fixture .ann. The inline annotation text
-# is preserved verbatim in test/fixtures/brat/sample.ann (upstream lines, including
-# the R2 reference to the absent T10 — kept to lock real-world tolerance).
+# plan requires >= 4 real assertions on a fixture .ann. The fixture
+# `test/fixtures/brat/sample.ann` is a TRIM of the upstream inline .ann:
+# 24 -> 22 entities (T10 and T21 dropped); the dangling `R2 ... Arg1:T10` is created
+# BY that trim and is deliberately left in to lock parser tolerance.
 # Swaps: requires -> scout; Brat -> Scout::Text::Brat; Relationship ->
 # Scout::Text::Relationship.
 require File.expand_path('../../../test_helper', File.dirname(File.expand_path(__FILE__)))

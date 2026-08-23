@@ -142,4 +142,33 @@ S000000376\tAAA\tGENE1\tDDD
     assert tok.token_types("PDGFRalpha").any?
     assert_equal %w(PDGFR alpha), tok.tokenize("PDGFRalpha")
   end
+
+  # W6 Critic D4 lock-in: resolver= accepts a BLOCK form and consumers dispatch to it.
+  def test_resolver_block_form
+    # scores: gene "1111" matches the text best
+    # Mirror the object-resolver contract: get_gene(ids) -> {id => gene},
+    # gene_text_similarity(gene, text) -> score. Here the block form must serve BOTH.
+    # Block contract (documented in the resolver= comment): 1 arg => get_gene,
+    # 2 args => gene_text_similarity. get_gene maps entrez-id -> gene object; the
+    # similarity shape receives those gene objects.
+    Scout::Text::Entrez.resolver do |*args|
+      if args.length == 1
+        Hash[args.first.collect{|g| [g, g]}]
+      else
+        (args.first == "1111") ? 90 : 10
+      end
+    end
+    begin
+      res = @norm.entrez_score([["S000000029", 100], ["S000000030", 100]], "some text",
+                                {"S000000029" => "1111", "S000000030" => "2222"})
+      # The block-form resolver served BOTH call shapes (get_gene -> identity Hash,
+      # gene_text_similarity -> 90 for "1111", 10 otherwise), so entrez_score
+      # returns the candidates with the resolver-derived scores attached.
+      assert_equal [["S000000029", 90], ["S000000030", 10]], res
+    ensure
+      Scout::Text::Entrez.instance_variable_set(:@@resolver, nil) rescue nil
+      Scout::Text::Entrez.class_eval { @@resolver = nil }
+    end
+  end
+
 end

@@ -42,8 +42,9 @@ untouched — `git -C ~/git/rbbt-text status --porcelain` stays ` M lib/rbbt/doc
 | `test/integration/scout/text/ner/test_finder.rb` | 1 / 0 | ensembl variant, `:network`-tagged, omits cleanly |
 
 Fixture: `test/fixtures/brat/sample.ann` — trimmed from the upstream inline .ann text
-(entire document kept: 22 entities, 3 relationships). Note: `R2 ACTIVATION Arg1:T10 Arg2:T12`
-dangles (T10/T21 are absent only in OUR trim (upstream has both); the dangling R2 (Arg1:T10) is deliberately created by that trim to lock parser tolerance for dangling references) — pinned as-is, 9 Nrl not 10.
+(upstream inline .ann trimmed 24 -> 22 entities: T10 and T21 dropped). `R2 ACTIVATION Arg1:T10
+Arg2:T12` dangles BECAUSE of that trim — the dangling reference is deliberately left in the fixture
+to lock parser tolerance for dangling references) — pinned as-is, 9 Nrl not 10.
 
 ## 4. Deviations from plan
 

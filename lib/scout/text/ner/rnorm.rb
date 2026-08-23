@@ -35,14 +35,34 @@ module Scout
     module Entrez
       @@resolver = nil
 
-      def self.resolver=(resolver = nil, &block)
-        @@resolver = block || resolver
+      # W6 Critic D4: the block form is wrapped in an adapter object exposing the
+      # SAME two-method contract as an object resolver (get_gene / gene_text_similarity).
+      # A raw block cannot be called directly: Ruby procs auto-splat a single Array
+      # argument (get_gene(ids) would explode into the block's parameters), so the
+      # adapter keeps both call shapes unambiguous. Write the block with |*args|
+      # and branch on args.length (1 => get_gene, 2 => gene_text_similarity).
+      # `resolver=` registers an object resolver (get_gene + gene_text_similarity).
+      # `resolver { ... }` registers a BLOCK resolver: 1 arg => get_gene shape,
+      # 2 args => gene_text_similarity shape. The block is wrapped in an adapter
+      # exposing both methods because Ruby procs auto-splat a single Array
+      # argument, which would otherwise blow up get_gene(ids).
+      # Reader (also registers a block when given a block: `resolver { ... }`).
+      def self.resolver(&block)
+        return @@resolver if block.nil?
+        adapter = Object.new
+        adapter.define_singleton_method(:get_gene){|genes| block.call(genes) }
+        adapter.define_singleton_method(:gene_text_similarity){|gene, text| block.call(gene, text) }
+        @@resolver = adapter
       end
 
-      def self.resolver
-        @@resolver
+      # Writer for object resolvers (get_gene + gene_text_similarity).
+      def self.resolver=(resolver)
+        @@resolver = resolver
       end
 
+      # The registry accepts an object responder OR a block (W6 Critic D4):
+      # consumers always call get_gene/gene_text_similarity on this module, which
+      # dispatch to whichever form was registered.
       def self.get_gene(genes)
         raise "No entrez resolver registered. Require 'scout/text/ner/rnorm/entrez' (needs rbbt-sources) to enable entrez disambiguation." if @@resolver.nil?
         @@resolver.get_gene(genes)
