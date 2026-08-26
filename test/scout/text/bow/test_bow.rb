@@ -1,7 +1,7 @@
 # Adapted from rbbt-text 1.6.0: test/rbbt/bow/test_bow.rb (plan §D7: bow 5a).
 # Swaps: requires -> scout, BagOfWords -> Scout::Text::BagOfWords.
-require File.expand_path('../../../test_helper', File.dirname(File.expand_path(__FILE__)))
-require 'test/unit'
+require File.expand_path(__FILE__).sub(%r(/test/.*), '/test/test_helper.rb')
+require File.expand_path(__FILE__).sub(%r(.*/test/), '').sub(/test_(.*)\.rb/,'\1')
 require 'scout/text/bow/bow'
 
 class TestBow < Test::Unit::TestCase
@@ -28,3 +28,5 @@ class TestBow < Test::Unit::TestCase
     assert_equal(["protein"], "Proteins".words)
   end
 end
+
+

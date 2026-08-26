@@ -59,7 +59,7 @@ end
 namespace :test do
   desc 'Run unit layer tests (TAGS empty -> tagged tests omit)'
   task :unit do
-    run_test_layer('unit')
+    run_test_layer('scout')
   end
 
   desc 'Run integration layer tests (ENV TAGS defaults to all)'
